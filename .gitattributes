@@ -1,0 +1,5 @@
+# Keep checksums, patches, and scripts byte-clean across Windows checkouts.
+* text=auto eol=lf
+*.enc binary
+*.tgz binary
+*.dll binary
