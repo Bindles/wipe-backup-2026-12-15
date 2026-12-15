@@ -14,7 +14,7 @@ Private backup of work on Nicholas's PC before the wipe on 2026-12-15.
   - Included: `iron-hotreload-optimizations.md`, `iron-hotreload-optimizations-part2.md`, `ZapShell/`, `playground/`, `syntax-maps/` (scripts, grammars, `langs.tgz`), `pzz.ps1`, `engine.ps1`, `lib/`, `data/`, BDO specs, `llm-free-optimizations.md`, test scripts, and a copy of `rails-ports/rack-attack` source (without `target/` or `.git/`).
   - Left out: `rails-ports/rack-attack/target/` (build output), `syntax-maps/node_modules/` and `syntax-maps/grammars-shiki/` (third-party npm packages). Reinstall those with npm if needed.
 - `space-scan/` — the PowerShell scripts and report from the local project `f0234ad3-d711-4563-9c87-56f28b42dc5d` (not in git before this backup).
-- `design/tiny-iron/` — recovered notes from the Freebuff chat that existed only in prose: Tiny Iron doctrine, batteries plan, conformance plan, `auth.v2` session envelope spec (AUTH-01), and the kanban board state. Start with `README.md` there.
+- `design/tiny-iron/` — recovered docs from the Freebuff chats that existed only in prose: Tiny Iron doctrine, task board, batteries plan, conformance plan, `auth.v2` session envelope spec (AUTH-01), and the Go parity plan (GSC-00..GSC-30). Start with `README.md` there.
 - `secrets/` — encrypted secrets bundle plus restore notes. **The passphrase is not in this repo**; it was sent in the Freebuff chat on 2026-12-15. See `secrets/README.md`.
 
 ## Also saved in git

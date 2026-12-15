@@ -1,0 +1,123 @@
+# Go parity plan
+
+**Status:** recovered from the 2026-12-15 Freebuff chats and checked on 2026-12-15 against `Bindles/ironauth` main `00e0ee1` (v0.2.2 plus unreleased API-token/throttle/conformance work) and `Bindles/iron` main `579de68`. The chat plan used card IDs **GSC-00..GSC-30**. The session summary preserved the ID range and the known gaps, not the original card titles, so the titles and acceptance lines below are a restatement. The canonical public port contract is `Bindles/ironauth/PARITY.md`; the longer public scope design is `Bindles/iron/AUTH_SCOPES.md`.
+
+## Goal
+
+Bring Go auth to parity with Rust `iron::auth` under AUTH-01 (`auth.v2`), using the same shared HTTP conformance cases. Auth cases are HTTP-only; Rust and Go may use different storage shapes. A feature is supported only when both ports pass the same case files.
+
+## Scope of this plan
+
+- **Primary:** Go auth parity with Rust scopes: GSC-00..GSC-30.
+- **Related Go host track (not GSC cards):** GO-00..GO-03, GO-AUTH-01 and the `Bindles/gohotreload` worker rule.
+- **Reference:** Rust AUTH-01 cards C-01..C-06 and the `auth.v2` spec in [`auth-v2-session-envelope.md`](auth-v2-session-envelope.md). Go work follows the fixed Rust contract and shared vectors; do not let Go invent a different rule set.
+
+## Recovered facts and current gaps
+
+| Item | Rust reference | Go checked on `00e0ee1` | Action |
+|---|---|---|---|
+| Session timeout | 30 min | 30 min | keep aligned; lock with test |
+| Remember me | 30 days | 30 days | keep aligned; lock with test |
+| Max attempts | 5 | 5 | keep aligned; lock with test |
+| Password length | 15–128 | min 12, max 128 | raise Go default minimum to 15; release note |
+| Login throttle | 10 per 5 min; IP budget 4× wider | 10 per 5 min; IP budget 4× wider | scope account keys; test matching Rust |
+| TOTP defaults | 30 s, skew 1, 6 digits, 10 recovery codes, 5 min challenge | same | keep aligned |
+| Session scopes | AUTH-01 target (`auth.v2`) | absent | implement through GSC cards |
+| Sign-out | must touch one named scope | destroys whole session; revokes account remember tokens | change; T3/T7 |
+| CSRF | per scope inside envelope | one token per session | change; T6 |
+| Legacy flat session keys | `auth.user_id`, `auth.session_version`, `auth.signed_in_at` | same names, one flat map | read as `user`, migrate on next write |
+| API tokens | hashed, scoped later by AUTH-01 | hashed, issue/list/revoke/guard exist, no scope binding | bind to scope; T5 |
+| Shared session store | host-supplied seam | in-memory store only; backend seam not shipped | add seam or record explicit gap |
+| TOTP one-use replay | atomic step consume in Rust; five replay tests | open gap: code reusable in ±1 window | fix in GSC-26; close gap in `PARITY.md` |
+| Shared conformance | `conformance/vectors.json` auth cases | same copy; no `auth.scopes` | add `auth.scopes` vectors first (GSC-02) |
+
+Known Go gaps recorded in the chat: `SignOut` destroys the whole session (scope-wipe risk under `auth.v2`) and `MinPasswordLength` is 12 while Rust is 15. Timeout, remember duration, max attempts and max password length were checked later and already align. The gofmt/vet/race suite is the release check.
+
+## Card plan — GSC-00..GSC-30
+
+### Phase 0 — baseline and contract (GSC-00..GSC-03)
+
+| ID | Card | Depends | Done when |
+|---|---|---|---|
+| GSC-00 | Baseline and gap report | — | Record `Bindles/ironauth` and `Bindles/iron` commit SHAs; run `go test ./...`, `go test -race ./...`, `go test ./conformance` and the Rust auth reference commands; write a checklist mapping every Rust feature/gap to Go. No code change. |
+| GSC-01 | Scope config types and validation | GSC-00 | Add scope name, table prefix, per-scope cookie name and route prefix config (or a `ScopeConfig` wrapper); default `user` preserves current behavior; slug/reserved/duplicate validation has unit tests; duplicate scope names, cookie names or prefixes fail at startup. |
+| GSC-02 | Shared `auth.scopes` vectors | GSC-00 | Add the scope cases to both copies of `conformance/vectors.json` (canonical `ironauth` copy and matching `Bindles/iron` copy); drift test compares both; both runners execute the cases and fail before implementation. Do not weaken cases to make them pass. |
+| GSC-03 | Defaults alignment | GSC-00 | Raise Go `MinPasswordLength` default from 12 to 15 and keep max 128; lock timeout 30m, remember 30d, max attempts 5, throttle 10/5m with IP budget 4×, and TOTP defaults with a Rust/Go parity test; add release note for the default change. |
+
+### Phase 1 — `auth.v2` envelope and session isolation (GSC-04..GSC-10)
+
+| ID | Card | Depends | Done when |
+|---|---|---|---|
+| GSC-04 | `auth.v2` envelope codec | GSC-01 | Parse and serialize one JSON string `{ "v": 2, "scopes": { name: { user_id, session_version, csrf, started_at } } }` with strict field/type validation, bounded size, canonical decimal string user id, non-negative version, non-empty csrf and integer started_at; malformed, missing fields, wrong types, duplicate keys and unsupported versions fail closed. Tests U1–U10, U17. |
+| GSC-05 | Legacy read and migration | GSC-04 | When `auth.v2` is absent, read `auth.user_id`, `auth.session_version`, `auth.signed_in_at` and legacy CSRF as `user`; when `auth.v2` is present but malformed, never fall back to legacy keys; next auth write emits `auth.v2` only and removes legacy keys; non-auth session keys stay untouched. Tests U11–U13, T9. |
+| GSC-06 | Scope-aware session helpers | GSC-04 | Add scope read/write/remove/CSRF helpers backed by the envelope; existing default-scope helpers map to `user`; app session values stay outside the envelope; envelope is parsed once per request and committed atomically. Unit tests cover helper isolation. |
+| GSC-07 | Per-scope rotation | GSC-06 | Rotate session id and only the acting scope's CSRF/started_at; snapshot and restore the complete envelope if regeneration drops data; other scopes remain byte-stable. Tests U14, U16, T4. |
+| GSC-08 | Scope-only sign-out and stale cleanup | GSC-06 | Replace destructive `SignOut` with a scope-aware operation that removes only the named scope entry, clears only that scope's remember cookie/tokens and does not destroy the whole session or revoke other scopes' tokens; `ClearStale` cleans only the stale scope; last sign-out leaves an empty valid envelope. Tests U15, T3, T7. |
+| GSC-09 | Per-scope cookies and prefixes | GSC-01, GSC-06 | Cookie names are `_iron_auth_session` for `user` and `_iron_auth_<scope>_session` for named scopes (remember names derived); route prefix is `/auth` for `user` and `/<scope>/auth` for named scopes; duplicate names/prefixes fail startup; all redirects, forms, account links and mail links use the scope prefix. Tests T2, T10. |
+| GSC-10 | Per-scope CSRF enforcement | GSC-06 | CSRF token lives in each scope entry; forms and JSON requests validate against the acting scope; a token from the user mount fails on the admin mount; `/session` and scoped endpoints return the acting scope's token. Tests U17, T6. |
+
+### Phase 2 — scope operations and storage (GSC-11..GSC-19)
+
+| ID | Card | Depends | Done when |
+|---|---|---|---|
+| GSC-11 | Scope registry and multi-mount service | GSC-01, GSC-09 | A registry holds one `Auth` per scope, each with its own store, mailer, config, cookies and route prefix; existing `auth.New` / handler behavior maps to `user`; unknown scope is a startup error; two scopes can mount in one server. Tests T1 basics. |
+| GSC-12 | Scoped store contract and memory store | GSC-01, GSC-11 | Bind each scope to its own store/table prefix; memory store isolates scopes; document SQL prefix rule (`<scope>_` for every table and index; default `user` keeps current names) and migration example in GUIDES; tests prove the same email has separate accounts in two scopes. Tests T8. |
+| GSC-13 | Scoped sign-in, current user and resume | GSC-07, GSC-11, GSC-12 | Password, magic, Google, TOTP and reset sign-in paths write only the acting scope entry; `CurrentUser` reads only the requested scope; `Resume` uses the scope's remember cookie/token/version; a cookie from another scope cannot authenticate. Tests T1, T2, T4, T8. |
+| GSC-14 | Scoped API tokens | GSC-11, GSC-12, GSC-13 | Issue/list/revoke and `AuthenticateAPIToken`/`RequestGuard` bind to a scope; wrong-scope token returns 401, not 403; per-scope token tables; password change/reset revokes only that scope account's tokens. Tests T5. |
+| GSC-15 | Scoped TOTP state | GSC-06, GSC-13 | TOTP challenge keys and pending state are scoped; enrollment, confirm, sign-in, disable and recovery-code regeneration only touch the acting scope; remember-cookie refusal when TOTP is on remains per scope. Tests cross-scope challenge isolation. |
+| GSC-16 | Scoped recovery, confirmation, unlock, magic and mail | GSC-09, GSC-11, GSC-12 | Tokens and account lookups are scope-bound; mail links use the scope's BaseURL/path prefix; same email can reset/confirm in each scope independently; enumeration-safe answers remain identical. Tests T10 and link-prefix assertions. |
+| GSC-17 | Scoped Google OAuth | GSC-11, GSC-13 | OAuth state/verifier live inside the acting scope; callback path and client config are per scope; linking only uses accounts in that scope; nil Google config removes routes for that scope; no cross-scope adoption. Tests both scopes. |
+| GSC-18 | Scoped account editing and deletion | GSC-11, GSC-13, GSC-14 | Email/password/Google-disconnect/TOTP management acts only on the scope's account; when Rust AUTH-18 account-deletion contract lands, require password and revoke only that scope's sessions, remember tokens, API tokens and TOTP; other scope account untouched. Tests isolation. |
+| GSC-19 | Remember-token isolation | GSC-08, GSC-09, GSC-13 | Remember cookies/tokens are per scope; issuing a new token retires only the previous token for that account in that scope; sign-out clears only the acting scope's remember token; TOTP-enabled refusal is per scope; stale cookie never affects another scope. Tests T3, T7, T10. |
+
+### Phase 3 — conformance, hardening and release (GSC-20..GSC-30)
+
+| ID | Card | Depends | Done when |
+|---|---|---|---|
+| GSC-20 | `auth.scopes` conformance green | GSC-02..GSC-19 | All shared scope vectors pass in Go and in the Rust reference; runners report per-case results; drift test passes; no case is weakened or skipped. `go test ./conformance` and Rust conformance pass. |
+| GSC-21 | Docs and feature matrix | GSC-20 | Update `PARITY.md` feature matrix (Go scopes pass, remaining gaps named), README, GUIDES (scoped schema/migration), PORTING, CHANGELOG and site docs; keep HTTP-only and storage-difference notes. Doc link checks pass. |
+| GSC-22 | Cross-scope security sweep | GSC-20 | Consolidate negative tests for sessions, CSRF, API tokens, remember cookies, reset/confirm links, OAuth state, TOTP challenges and legacy migration; map T1–T10 to tests; `go test -race ./...` passes. |
+| GSC-23 | Fail-closed robustness and fuzz | GSC-04, GSC-20 | Table/fuzz tests for malformed, truncated, oversized, duplicate-key and unsupported-version envelopes; no panic, no partial auth, no legacy fallback; concurrent sign-in/sign-out writes preserve other scopes; envelope size is bounded. |
+| GSC-24 | Per-scope throttles | GSC-11, GSC-13 | Scope account throttle keys so the same email in two scopes has separate account budgets; agree and test the IP-budget scope behavior with Rust so a second mount cannot reset an attacker's budget without a decision; race tests pass. |
+| GSC-25 | Shared session store seam | GSC-06 | Add a persistence seam behind `SessionStore` (or document the limitation as an explicit gap): host can supply a shared backend; reference backend tests cover expiry, rotation, atomic envelope write and rollback on save failure. If deferred, PARITY.md must continue to mark it not shipped. |
+| GSC-26 | TOTP one-use replay parity | GSC-15, GSC-20 | Implement the Go change from `PARITY.md`: add `TOTPLastUsedStep`, atomic `ConsumeTOTPStep`, step return from verification, reset on begin/disable, helper used by sign-in/disable/recovery regeneration, memory store + SQL schema/docs updates; add the seven tests named in PARITY.md; tests fail before the fix and pass after; close the gap in PARITY.md. |
+| GSC-27 | Scoped performance check | GSC-20 | Benchmark `CurrentUser` and the scoped envelope path with `go test ./auth -run '^$' -bench . -benchmem`; record machine, commit and numbers in PERFORMANCE.md; do not claim a speedup without measurement. |
+| GSC-28 | Upgrade and rollback tests | GSC-05, GSC-20 | Prove an existing flat session reads as `user` and migrates on next write with no forced logout; single-scope apps keep tables, routes and cookies; new-scope migration/rollback only touches that scope's tables and indexes; document both SQLite and Postgres notes. |
+| GSC-29 | Cross-repo sync and drift removal | GSC-20 | Decide the older `Bindles/iron/go/auth` v0.1 copy: sync it to canonical `Bindles/ironauth` or replace it with a pointer and remove stale duplicate tests; ensure both copies of `conformance/vectors.json` stay identical via drift test; point iron docs at the canonical Go module. |
+| GSC-30 | Release, evidence and board close-out | GSC-20..GSC-29 | Tag the next `ironauth` release; update CHANGELOG, PARITY.md, README, GUIDES, site; record commands and exit codes; update `Bindles/iron` `KANBAN.md` `GO-AUTH-01`, `AUTH_SCOPES.md`, `BATTERIES.md` and `CONFORMANCE.md` to show Go scope parity and the remaining explicit gaps. |
+
+## Suggested order and gates
+
+1. Do not start Go envelope/adapters before GSC-01 contract review agrees with Rust C-01..C-06 and GSC-02 vectors exist.
+2. GSC-02 vectors stay red in both ports until Rust AUTH-01 and Go GSC-20 pass; red is honest evidence, not a failure to hide.
+3. Land envelope core (GSC-04..GSC-10) before scope operations; keep shared files serial within each wave.
+4. Run full `go test ./...`, `go test -race ./...`, `go test ./conformance` plus Rust reference commands after integration and record exit codes.
+5. Keep the one-owner-per-file, waves-of-at-most-six rule from `KANBAN.md`.
+
+## Verification commands
+
+```bash
+# Go (canonical ironauth)
+cd path/to/ironauth
+go test ./...
+go test -race ./...
+go test ./conformance
+
+# Rust reference (iron)
+cd path/to/iron
+cargo test -p iron-auth-core
+cargo test -p iron-auth-core --test conformance
+```
+
+A contract change is not complete until both ports have a test that fails before the change and passes after it. A new case that only one port runs is a parity gap, not a feature.
+
+## Related Go host work (not GSC cards)
+
+- **GO-00..GO-03:** Go conformance runner, Go core, one battery in Go, trace events in Go. These are the Go host cards on the public board.
+- **GO-AUTH-01:** scoped auth in Go; the public board gate equivalent to GSC-00..GSC-30.
+- **`Bindles/gohotreload`:** one `Worker` interface (load, handle, stream, warm, shutdown) with process and shared-library backends. Both run the full conformance set; the default is chosen by measurement on `examples/reference`; process wins a tie because unload is real. Go must meet the same 270 ms reload bar; a feature only one host can have is marked partial or is not doctrine.
+- **Cross-repo cleanup:** the older `Bindles/iron/go/auth` v0.1 copy is behind canonical `Bindles/ironauth` (v0.2.2 plus unreleased work); GSC-29 handles sync/pointer cleanup.
+
+## What was not preserved
+
+The session summary did not keep the original titles or detailed acceptance lines for GSC-00..GSC-30. This file restates them from the known gaps, the Rust/Go code at the commits named above, and the shared conformance rules. Treat the IDs and phases as the recovered plan; treat the per-card text as the written plan to refine when the work starts.

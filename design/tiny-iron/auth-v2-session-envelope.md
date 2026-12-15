@@ -1,11 +1,27 @@
 # AUTH-01: `auth.v2` session envelope spec
 
-**Status:** spec only at the time of the wipe. No code was written.
+**Status:** chat spec of record, written 2026-12-15 before the PC wipe. No AUTH-01 code existed at that time. The later public `Bindles/iron/AUTH_SCOPES.md` is the longer scope/mount design; it sketches a simpler top-level scope map. This file preserves the versioned `auth.v2` envelope decided in the chats. Reconcile the shape in favour of this spec before coding.
 
-## Storage envelope
+## 1. Goal
+
+Let one iron app run more than one auth identity. The default scope is `user`. A second scope such as `admin` gets its own identity table set, cookie pair, route prefix, config, mailer and CSRF token. A person can be signed in to both scopes at the same time. Signing in or signing out of one scope must not touch the other scope.
+
+## 2. Terms
+
+| Term | Meaning |
+|---|---|
+| Scope | A named auth identity, for example `user` or `admin`. |
+| Default scope | `user`. Keeps the existing tables, routes and cookies. |
+| Envelope | The single JSON value stored under the session key `auth.v2`. |
+| Legacy keys | The old flat session keys such as `auth.user_id`, `auth.session_version` and `auth.signed_in_at`. |
+
+Scope name rule: lowercase letters, digits and `_`, at most 32 characters. Reserved names: `auth`, `__conformance`. Duplicate scope names or duplicate route prefixes fail at startup, not at request time.
+
+## 3. Storage envelope
 
 - One session key: `auth.v2`.
-- Its value is one JSON string.
+- Its value is **one JSON string**.
+- The root is an object with version `v` and a `scopes` object.
 - Scopes are keyed by name under `scopes`.
 - Shape:
 
@@ -14,39 +30,185 @@
   "v": 2,
   "scopes": {
     "user": {
-      "user_id": "…",
+      "user_id": "42",
+      "session_version": 3,
+      "csrf": "csrf-token-for-user",
+      "started_at": 1765800000
+    },
+    "admin": {
+      "user_id": "7",
       "session_version": 1,
-      "csrf": "…",
-      "started_at": 0
+      "csrf": "csrf-token-for-admin",
+      "started_at": 1765800300
     }
   }
 }
 ```
 
-- Additional authenticated scopes (for example `admin`) are separate entries under `scopes`, keyed by their scope name. They are not a shared table with a `scope` column. AUTH-01 uses per-scope tables.
+Field rules:
 
-## Read rules
+| Field | Type | Rule |
+|---|---|---|
+| `v` | integer | Must be exactly `2`. Any other version fails closed. |
+| `scopes` | object | Required. May be empty, which means no authenticated scopes. |
+| `user_id` | decimal string | Account id in that scope's own user table. Canonical non-negative decimal digits only; reject junk, signs and whitespace. |
+| `session_version` | integer | Non-negative account session version; a mismatch with the account row invalidates that scope only. |
+| `csrf` | string | Non-empty per-scope CSRF token. Never share one token across scopes. |
+| `started_at` | integer | Unix time in seconds when this scope's session started. |
 
-1. Parse `auth.v2` as one JSON string.
-2. If the value is missing, malformed, or has an unsupported version, fail closed. Treat the request as signed out. Never keep a partial parse.
-3. Legacy flat keys map to the `user` scope.
-4. All successful reads from legacy keys migrate on the next write. Writes use the `auth.v2` envelope only.
+Unknown extra fields are not trusted. A reader validates the fields above before using any scope entry.
 
-## Scope rules
+## 4. Read rules
 
-- Sign-in and sign-out act on one named scope only. Other scopes in the envelope stay intact.
-- Rotation snapshots the full envelope, regenerates the credential, then writes the updated envelope back. Other scopes are never dropped.
-- Go `SignOut` destroys the whole session today. That must change under this spec or two scopes cannot survive a sign-out. Track it in the GSC cards.
+1. Parse `auth.v2` once per request as one JSON string. Never merge partial results from two parses.
+2. If `auth.v2` is present:
+   - It must be valid JSON, an object, `v == 2`, and a valid `scopes` object.
+   - Every scope entry that is used must have valid required fields.
+   - If the value is malformed, has a wrong type, is missing a required field, or has an unsupported version, **fail closed**: treat the request as signed out for every scope. Never keep a partial parse. Never fall back to legacy flat keys when `auth.v2` is present.
+3. If `auth.v2` is absent:
+   - Read the legacy flat keys as the `user` scope only.
+   - Legacy mapping: `auth.user_id` -> `scopes.user.user_id`, `auth.session_version` -> `scopes.user.session_version`, `auth.signed_in_at` -> `scopes.user.started_at`, legacy CSRF key -> `scopes.user.csrf`.
+   - No other scope is authenticated from legacy keys.
+4. A successful read from legacy keys migrates on the next write. Writes use `auth.v2` only.
+5. A missing `auth.v2` with absent or invalid legacy keys is simply signed out; it is not a hard error.
+6. An empty `scopes` object is a valid envelope and means signed out.
 
-## Test IDs
+## 5. Write and rotation rules
 
-- **Unit:** U1–U17.
-- **Integration:** T1–T10.
-- **Cross-scope proof:** T1, T3 and T7 prove that two scopes survive sign-in and sign-out.
-- Add `auth.scopes` vectors to both `conformance/vectors.json` copies and fail first in both ports.
+1. **Writes use `auth.v2` only.** Never write legacy flat keys after this spec lands.
+2. **Sign-in updates one scope.** Snapshot the full envelope, regenerate the session credential, replace only the acting scope's entry, then write the full envelope back. Other scopes in the envelope stay intact.
+3. **Sign-out updates one scope.** Remove only the acting scope's entry and its remember cookie/token. Other scopes stay intact. If no scope entries remain, write `{ "v": 2, "scopes": {} }` (or remove `auth.v2` and all legacy keys together); never resurrect legacy keys.
+4. **Rotation snapshots the full envelope.** Regenerating the session id must not drop other scopes. If the session backend (`cycle_id()` in tower-sessions, or a custom backend) drops data during rotation, re-insert the complete envelope after rotation and before commit.
+5. **CSRF is per scope.** The CSRF token lives inside the acting scope's entry. A form on one scope's mount uses that scope's token. A token from another scope is rejected.
+6. **Legacy migration on write.** If the request was authenticated through legacy keys, copy the `user` scope into the envelope on the next mutation and remove the legacy flat keys.
+7. **Atomic envelope.** Never write a half-built envelope. If a concurrent request changes the same session, re-read and retry; do not drop another scope silently.
+8. **Non-auth session data stays outside `auth.v2`.** Application session keys are not put inside the auth envelope and are not wiped when a scope signs out.
 
-## Implementation cards
+## 6. Scope isolation
 
-- **C-01 to C-06** (Rust AUTH-01 session envelope).
-- **GSC-00 to GSC-30** (Go parity work).
-- **AUTH-11** (mail and i18n).
+### Tables
+
+AUTH-01 uses **per-scope tables**, not a shared table with a `scope` column. A missing `WHERE scope = ...` must not be able to become a cross-scope login.
+
+| Scope | Users | One-time tokens | API tokens | TOTP |
+|---|---|---|---|---|
+| `user` (default) | `users` | `auth_tokens` | `auth_api_tokens` | `auth_totp` |
+| `admin` (example named scope) | `admin_users` | `admin_auth_tokens` | `admin_auth_api_tokens` | `admin_auth_totp` |
+
+Rules: default scope keeps the existing unprefixed names and empty table prefix; a named scope prefixes every table and index with `<scope>_`; foreign keys point at that scope's user table; SQLite foreign keys are enabled per connection; migrations are idempotent and created per scope. Storage may differ between Rust and Go, but the HTTP behavior must match. Auth conformance cases are HTTP-only.
+
+### Cookies
+
+| Scope | Session cookie | Remember cookie |
+|---|---|---|
+| `user` | `_iron_auth_session` | `_iron_auth_session_remember` |
+| `admin` | `_iron_auth_admin_session` | `_iron_auth_admin_session_remember` |
+
+Cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` when configured. Distinct cookie names are mandatory; a duplicate fails startup. A browser can hold both cookie pairs at the same time.
+
+### Routes
+
+Default scope keeps `/auth`. A named scope uses `/<scope>/auth` by default, configurable through `path_prefix`. The full route set is identical per scope: login, register, logout, reset, confirmation, unlock, magic, TOTP, account, session, API tokens and OAuth. `path_prefix` is never `/`. Two scopes cannot share a prefix; validate at startup. All redirects, forms, account links and mail links use the scope's own prefix, never a hard-coded `/auth`.
+
+### Config and principal
+
+- One `AuthConfig` and one `CookieConfig` per scope, no inheritance layer. Fields include `scope`, `table_prefix`, `session_name`, `after_sign_in_path`, `after_sign_out_path` and per-scope mailer/Google config.
+- `AuthRegistry` holds one `Auth` per scope. An unknown scope is a startup error.
+- A principal carries its scope. A session or token from one scope can never authenticate as another scope.
+- An API token from the `user` scope on an `admin` route returns `401`, never `403`: the token is not a valid credential for that mount.
+- The same email may exist in two scopes. They are separate accounts and are never auto-linked across scopes.
+
+## 7. Migration from legacy flat keys
+
+The checked implementations use flat keys named `auth.user_id`, `auth.session_version` and `auth.signed_in_at` in both Rust and Go. Migration maps them as follows:
+
+| Legacy flat key | `auth.v2` field in `scopes.user` |
+|---|---|
+| `auth.user_id` | `user_id` |
+| `auth.session_version` | `session_version` |
+| `auth.signed_in_at` | `started_at` |
+| legacy CSRF key for the default scope | `csrf` |
+
+If a legacy signed-in session has no CSRF value, do not invent one on read. The next write creates a fresh CSRF token for the scope. All other legacy keys are removed on the next auth write; non-auth app keys stay untouched.
+
+## 8. Fail-closed checklist
+
+Treat the request as signed out for all scopes when any of these is true:
+
+- `auth.v2` is present but is not valid JSON.
+- Root is not an object, or `v` is missing, not an integer, or not `2`.
+- `scopes` is missing or not an object.
+- A scope name is invalid or reserved.
+- A required field in a scope entry is missing or has the wrong type.
+- `user_id` is not a canonical decimal string; `session_version` is negative; `started_at` is not an integer; `csrf` is empty.
+- The account row's session version does not match `session_version` for that scope.
+- The scope's session timeout has elapsed.
+
+Never authenticate one scope from a partial parse. Never downgrade an invalid `auth.v2` envelope to legacy flat keys.
+
+## 9. Go-specific risks recorded in the chat
+
+- Go `SignOut` calls `sess.Destroy()` and revokes the account's remember tokens. Under this spec, sign-out must remove only the named scope entry, its remember cookie/token, and keep other scopes intact. Test in both directions (T3 and T7). Track in GSC-08.
+- Go keeps one flat session map and one CSRF token per session. Under `auth.v2`, CSRF moves inside each scope entry; `Session` gains scope-aware accessors or the adapter stores the envelope directly. Track in GSC-06, GSC-07 and GSC-10.
+- Go ships an in-memory session store; a host may supply another store. The session envelope is stored as a session value, so the storage shape does not change the HTTP contract. Track the shared-store seam in GSC-25.
+- Open Go gap in `Bindles/ironauth/PARITY.md`: a TOTP code can be used twice within its window. Not directly part of the envelope, but Go parity is not complete until it closes. Track in GSC-26.
+
+## 10. Test IDs
+
+### Unit tests (U1–U17)
+
+- **U1** A valid `v:2` envelope with one scope parses.
+- **U2** Absent `auth.v2` is treated as no envelope; legacy keys may still be read as `user`.
+- **U3** Malformed JSON fails closed for every scope.
+- **U4** Non-object root, missing `v`, wrong-type `v`, and unsupported version fail closed.
+- **U5** Missing `scopes` or a non-object `scopes` value fails closed.
+- **U6** Invalid scope name (bad slug, too long, reserved) is rejected.
+- **U7** Missing or wrong-type required field in a scope entry fails closed for the whole envelope.
+- **U8** An empty `scopes` object is valid and means signed out.
+- **U9** `user_id` accepts only canonical non-negative decimal strings.
+- **U10** `session_version` must be a non-negative integer, `started_at` an integer, `csrf` a non-empty string.
+- **U11** Legacy flat keys read as the `user` scope only when `auth.v2` is absent.
+- **U12** Malformed `auth.v2` never falls back to legacy flat keys.
+- **U13** A write emits `auth.v2` only and removes legacy flat keys.
+- **U14** Sign-in or update of one scope leaves every other scope entry byte-for-byte intact.
+- **U15** Sign-out removes only the acting scope entry and leaves every other scope intact.
+- **U16** Rotation snapshots and restores the full envelope; other scopes and their CSRF tokens stay unchanged.
+- **U17** CSRF lookup is per scope; a token from one scope fails validation for another.
+
+### Integration tests (T1–T10)
+
+- **T1** User signs in, then Admin signs in; both sessions remain valid. **Cross-scope proof.**
+- **T2** A user session cookie cannot open an admin page.
+- **T3** User signs out; the Admin session remains valid. **Cross-scope proof.**
+- **T4** Admin signs in or rotates again; the User session remains valid.
+- **T5** A user API token on an admin route returns `401`, not `403`.
+- **T6** A CSRF token from the user mount fails on the admin mount; the admin token works.
+- **T7** Admin signs out; the User session remains valid. **Cross-scope proof.**
+- **T8** The same email registers in both scopes; they are separate accounts with separate credentials.
+- **T9** An old flat session is read as `user` and rewritten as `auth.v2` on the next write.
+- **T10** Admin reset mail links to `/admin/auth`, not `/auth`; remember cookies on both scopes stay independent.
+
+**T1, T3 and T7 prove that two scopes survive sign-in and sign-out of the other scope.**
+
+## 11. Conformance vectors
+
+- Auth cases are HTTP-only. Storage shape may differ between Rust and Go.
+- Add `auth.scopes` vectors to **both** copies of `conformance/vectors.json` first.
+- Make the vectors fail in both ports before implementation, then pass in Rust (AUTH-01) and Go (GSC cards).
+- Keep the drift test between the two copies passing.
+- Do not mark `auth.scopes` as jointly supported until both ports pass the same vectors. Until then the feature table says `iron: pass, go: absent`.
+
+## 12. Implementation cards
+
+| Card range | Work |
+|---|---|
+| **C-01..C-06** | Rust AUTH-01 session envelope and scope support; see `KANBAN.md`. |
+| **GSC-00..GSC-30** | Go parity work, including the Go envelope and scoped auth; see `GO-PARITY.md`. |
+| **AUTH-11** | Mail templates and i18n; links must be scope-aware. |
+| **B-01** | i18n contract that AUTH-11 depends on. |
+
+## 13. Relationship to later public docs and open items
+
+- `Bindles/iron/AUTH_SCOPES.md` (2026-12-14) is the fuller public scope/mount design and already decides per-scope tables, empty default prefix, `/auth` default prefix, `/<scope>/auth` for named scopes, distinct cookie names, scope on the principal and Go parity card `GO-AUTH-01`. Its envelope sketch is a top-level map `{ "user": {...}, "admin": {...} }` without a version or `scopes` wrapper. This file is the later chat spec: **use `{ "v": 2, "scopes": { ... } }` and fail closed on malformed or unsupported versions**.
+- Exact field naming for `started_at` vs existing `auth.signed_in_at` must be consistent at implementation: `auth.v2` uses `started_at`, legacy `auth.signed_in_at` maps to it.
+- The exact original card titles behind U1–U17, T1–T10 and C-01..C-06 were not kept in the session summary; the lists above are the restated implementation plan from the recorded decisions.
