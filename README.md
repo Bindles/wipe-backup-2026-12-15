@@ -4,7 +4,7 @@ Private backup of work on Nicholas's PC before the wipe on 2026-12-15.
 
 ## What is here
 
-- `PROJECT-MAP.md` — inventory of every local project on the PC (paths, Git remotes, uncommitted files, restore targets and backup gaps). Read this before restoring.
+- [PROJECT-MAP.md](PROJECT-MAP.md) — inventory of every local project on the PC (paths, Git remotes, uncommitted files, restore targets and backup gaps). Read this before restoring.
 - `fictory-docs/` — the five uncommitted docs from the fictory clone:
   - `gist-handoff.md`
   - `hotreload-handoff.md`

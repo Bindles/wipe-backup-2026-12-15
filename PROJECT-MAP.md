@@ -69,6 +69,7 @@ Scope: Freebuff local and cloud project folders, all Git repos found under `C:\U
   - `space-scan.ps1` (3,292 B)
   - `usb-write.log` (2,064 B at capture; may change during an active USB write)
   - `write-usb.ps1` (7,019 B)
+- **Tool metadata (ignored, not project source):** `.freebuff/`
 - **Backup gap:** `space-scan/` in this repo has 6 files from an earlier snapshot (`apps-check.ps1`, `license-check.ps1`, `space-admin.ps1`, `space-detail.ps1`, `space-report.txt`, `space-scan.ps1`). Not in this repo: `find-lock.ps1`, `run-usb-write.ps1`, `usb-write.log`, `write-usb.ps1`; `space-report.txt` is also newer here (11,286 B vs 11,020 B).
 - **Restore:** copy the 10 files to `~/projects/space-scan` after adding the missing/newer files to the backup.
 
@@ -76,7 +77,7 @@ Scope: Freebuff local and cloud project folders, all Git repos found under `C:\U
 
 - **Path:** `C:\Users\B1NDL\Documents\Strata\Workspace`
 - **Git remote:** none at the root. Nested repo `rails-ports\rack-attack` is listed above.
-- **Uncommitted files:** all 98 non-Git files in this folder are local-only. The nested `rack-attack` repo has no uncommitted files (only ignored `Cargo.lock` and `target/`). Full 109-file list in Appendix A.
+- **Uncommitted files:** all 98 non-Git project files are local-only. The nested `rack-attack` repo has no uncommitted files (only ignored `Cargo.lock` and `target/`). `syntax-maps\node_modules\` and `syntax-maps\grammars-shiki\` hold 3,636 third-party files, not listed or backed up. Full 109-file project list in Appendix A.
 
 | Part | Kind | Files | Notes |
 |---|---|---|---|
@@ -124,12 +125,12 @@ Scope: Freebuff local and cloud project folders, all Git repos found under `C:\U
 - **Backup gap:** not in this repo.
 - **Restore:** optional; copy to `~/projects/strata-installer-work` if still wanted.
 
-### Empty workspace folders
+### Workspace folders with no files
 
 These exist but have no files to restore and no Git remote:
 
 - `C:\Strata\[workspace]\Jamie`
-- `C:\Project\X`
+- `C:\Project\X` (contains only the empty `ironruby\` folder)
 - `C:\Project\X\ironruby` (listed in `C:\Users\B1NDL\.strata\data\chat-folders.json`, but empty)
 - `C:\Project\Coding\RustLearn\playground`
 
@@ -158,6 +159,7 @@ Each of these 5 folders contains only `.freebuff\.gitignore` and `.freebuff\proj
 2. Copy `C:\Strata\Precise`, `C:\Strata\butts`, `keyless-main` and the Codex installer work folder if you want them after Omarchy.
 3. All 4 Git repos are already pushed. `fictory`'s untracked proposals file is already in `fictory-docs/`.
 4. `strata-workspace/` already holds the Workspace files, but not the `rack-attack` `.git` history; clone `Bindles/rack-attack` for that.
+5. Ignored local-only extras not in this backup: `omarchy-handoff\.cloud-attachments\` (2 `.webp` files), `syntax-maps\node_modules\`, `syntax-maps\grammars-shiki\` (third-party packages), and `target\` build folders. `.freebuff\` folders are tool metadata. `rack-attack\Cargo.lock` is in `strata-workspace/`.
 
 ## Appendix A — `Documents\Strata\Workspace` files (109)
 
