@@ -12,7 +12,7 @@ Scope: Freebuff local and cloud project folders, all Git repos found under `C:\U
 - **4 Git repos, all pushed:** 3 public (`spaceclean`, `omarchy-handoff`, `fictory`) and 1 private (`rack-attack`). No unpushed commits on any local branch.
 - **1 untracked Git file:** `iron-hotreload-performance-proposals.md` in `fictory` (90,932 bytes). A copy is in `fictory-docs/` in this repo.
 - **Non-Git projects with files:** `space-scan` (10 files), `Documents\Strata\Workspace` (98 non-Git files plus the nested `rack-attack` repo; 109 files listed in total), `C:\Strata\Precise` (17 files), `C:\Strata\butts` (1 file), `keyless-main` (13 files), and the Codex installer work folder (3 files).
-- **Backup gaps before wipe:** 4 new `space-scan` files and the newer `space-report.txt`, plus `C:\Strata\Precise`, `C:\Strata\butts`, `keyless-main` and the Codex work folder are not in this backup repo yet. See section 5.
+- **All project source is backed up:** all non-Git project files are in this repo, except the 113 MB `Strata-setup.exe` installer. See section 5 for the full backup status.
 
 ## 1. Git projects
 
@@ -31,7 +31,7 @@ Scope: Freebuff local and cloud project folders, all Git repos found under `C:\U
 - **Git remote:** `origin` = `https://github.com/Bindles/omarchy-handoff.git` (public)
 - **Branch / commit:** `main` at `b6971e2` ("Audit fixes: Windows 11, always-on LUKS facts, backup scope, TPM and UFW notes"). Tracks `origin/main`; clean and up to date.
 - **Uncommitted files:** none.
-- **Ignored local-only files:** `.cloud-attachments/` (2 `.webp` images: `64c287124ecc7e6d5a2afdfdd66a55c13c8be7350f57e3d9190fef216d2ffe7d.webp` and `f78507e3fbb37c98b653f0f70fd0e0652d0fe5453ac9f33eef37a57829a9aa7f.webp`), `.freebuff/`.
+- **Ignored local-only files:** `.cloud-attachments/` (2 `.webp` images: `64c287124ecc7e6d5a2afdfdd66a55c13c8be7350f57e3d9190fef216d2ffe7d.webp` and `f78507e3fbb37c98b653f0f70fd0e0652d0fe5453ac9f33eef37a57829a9aa7f.webp`; copies in `omarchy-attachments/` here), `.freebuff/`.
 - **Restore:** `git clone https://github.com/Bindles/omarchy-handoff.git ~/projects/omarchy-handoff` (or `~/handoff` as its plan says).
 
 ### fictory
@@ -70,8 +70,8 @@ Scope: Freebuff local and cloud project folders, all Git repos found under `C:\U
   - `usb-write.log` (2,064 B at capture; may change during an active USB write)
   - `write-usb.ps1` (7,019 B)
 - **Tool metadata (ignored, not project source):** `.freebuff/`
-- **Backup gap:** `space-scan/` in this repo has 6 files from an earlier snapshot (`apps-check.ps1`, `license-check.ps1`, `space-admin.ps1`, `space-detail.ps1`, `space-report.txt`, `space-scan.ps1`). Not in this repo: `find-lock.ps1`, `run-usb-write.ps1`, `usb-write.log`, `write-usb.ps1`; `space-report.txt` is also newer here (11,286 B vs 11,020 B).
-- **Restore:** copy the 10 files to `~/projects/space-scan` after adding the missing/newer files to the backup.
+- **Backup:** all 10 files are copied to `space-scan/` in this repo (the earlier 6-file snapshot was replaced with the current files, including the newer `space-report.txt` and 4 new files).
+- **Restore:** copy `space-scan/*` from this repo to `~/projects/space-scan`.
 
 ### Strata Workspace
 
@@ -95,24 +95,24 @@ Scope: Freebuff local and cloud project folders, all Git repos found under `C:\U
 - **Path:** `C:\Strata\Precise`
 - **Git remote:** none — not a Git repo.
 - **Uncommitted files:** all 17 files are local-only (list in Appendix B).
-- **Backup gap:** not in this repo.
-- **Restore:** copy the folder to `~/projects/precise` after adding it to the backup.
+- **Backup:** all 17 files are copied to `precise/` in this repo.
+- **Restore:** copy `precise/*` from this repo to `~/projects/precise`.
 
 ### butts
 
 - **Path:** `C:\Strata\butts`
 - **Git remote:** none — not a Git repo.
 - **Uncommitted files:** `bdo-loot-tracking-research.md` (15,611 B); only file in the folder.
-- **Backup gap:** not in this repo.
-- **Restore:** copy the file to `~/projects/butts` after adding it to the backup.
+- **Backup:** copied to `butts/bdo-loot-tracking-research.md` in this repo.
+- **Restore:** copy `butts/bdo-loot-tracking-research.md` from this repo to `~/projects/butts/`.
 
 ### keyless
 
 - **Path:** `C:\Users\B1NDL\Downloads\keyless-main\keyless-main`
 - **Git remote:** none — no `.git` folder. Extracted archive; source archives are in `C:\Users\B1NDL\Downloads\keyless-main.zip` and `keyless-main (1).zip`.
 - **Uncommitted files:** all 13 files are local-only (list in Appendix C).
-- **Backup gap:** not in this repo.
-- **Restore:** copy the folder to `~/projects/keyless` after adding it to the backup.
+- **Backup:** all 13 files are copied to `keyless/` in this repo.
+- **Restore:** copy `keyless/*` from this repo to `~/projects/keyless`.
 
 ### Codex Strata installer work folder
 
@@ -122,8 +122,8 @@ Scope: Freebuff local and cloud project folders, all Git repos found under `C:\U
   - `install-strata.ps1` (12,124 B)
   - `strata-feed.json` (15,935 B)
   - `Strata-setup.exe` (113,296,921 B; installer)
-- **Backup gap:** not in this repo.
-- **Restore:** optional; copy to `~/projects/strata-installer-work` if still wanted.
+- **Backup:** `install-strata.ps1` and `strata-feed.json` are copied to `codex-strata-work/` in this repo. `Strata-setup.exe` is not copied: it is 113 MB, over GitHub's 100 MB file limit, and the Omarchy plan excludes installers.
+- **Restore:** optional; copy `codex-strata-work/*` from this repo to `~/projects/strata-installer-work` if still wanted.
 
 ### Workspace folders with no files
 
@@ -153,13 +153,13 @@ Each of these 5 folders contains only `.freebuff\.gitignore` and `.freebuff\proj
 - Freebuff internal store: `C:\Users\B1NDL\.config\freebuff-desktop\projects\` (chat databases and `project.json` files, not project source).
 - Tools and downloads: `C:\Users\B1NDL\Tools\MinGit`, installers, the Omarchy ISO, and the `keyless-main` zip archives in `Downloads\`.
 
-## 5. Backup gaps before the wipe
+## 5. Backup status and exclusions
 
-1. Update `space-scan/` in this repo with the 4 new files and the newer `space-report.txt`.
-2. Copy `C:\Strata\Precise`, `C:\Strata\butts`, `keyless-main` and the Codex installer work folder if you want them after Omarchy.
-3. All 4 Git repos are already pushed. `fictory`'s untracked proposals file is already in `fictory-docs/`.
-4. `strata-workspace/` already holds the Workspace files, but not the `rack-attack` `.git` history; clone `Bindles/rack-attack` for that.
-5. Ignored local-only extras not in this backup: `omarchy-handoff\.cloud-attachments\` (2 `.webp` files), `syntax-maps\node_modules\`, `syntax-maps\grammars-shiki\` (third-party packages), and `target\` build folders. `.freebuff\` folders are tool metadata. `rack-attack\Cargo.lock` is in `strata-workspace/`.
+1. `space-scan/` now has all 10 current files, including the newer `space-report.txt` and the 4 new files.
+2. `precise/`, `butts/`, `keyless/`, `codex-strata-work/` and `omarchy-attachments/` are in this repo.
+3. All 4 Git repos are pushed. `fictory`'s untracked proposals file is in `fictory-docs/`.
+4. `strata-workspace/` holds all 109 Workspace files, but not the `rack-attack` `.git` history; clone `Bindles/rack-attack` for that.
+5. Not copied (on purpose): `Strata-setup.exe` (113 MB installer; over GitHub's 100 MB file limit and excluded by `OMARCHY-PLAN.md`), `target/` build folders, `syntax-maps\node_modules\` and `grammars-shiki\` (third-party packages), `.freebuff\` tool metadata, model weights, the Omarchy ISO, other installers, and the duplicate `keyless-main` zip archives. `rack-attack\Cargo.lock` is in `strata-workspace/`.
 
 ## Appendix A — `Documents\Strata\Workspace` files (109)
 

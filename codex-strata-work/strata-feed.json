@@ -1,0 +1,479 @@
+{
+ "app": {
+  "notes": "",
+  "platforms": {
+   "darwin-aarch64": {
+    "sha256": "e8854701f7554e048d8b1979786c3c04642ddaf82315ed00f53c62b1b224ed11",
+    "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZUgxSUZtWm13dHFvOU1LSFd1MEtpY2dWM1RBZUwySmUwanRzMnlNUFJrb21iaE9ReTRjbkpxeEJjSXVzU3gvZGd1MWl2cTQyNTk3VmFXMDluaVV4Z2pJRlErMDVYT3c0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0MjE2NzYwCWZpbGU6U3RyYXRhLmFwcC50YXIuZ3oKTUIxNktZZDRZU3pwS3paY3lSTnhSWmtESGZGYlVVNm5BU1BLV1NVeFAwVHVjOEJidEdyK2RFUmtpS1V4bjlGczhmT1gxL1F0N0d1YVRkSWJhMXV3QVE9PQo=",
+    "size": 169178241,
+    "url": "https://github.com/Niko1221/Strata/releases/latest/download/Strata.app.tar.gz"
+   },
+   "linux-x86_64": {
+    "sha256": "5284e3c1f6270695c8cf8a60c97e686495d52995a9d5ff5dc4a94bbd33adeec9",
+    "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZUgxSUZtWm13dG5DZGhWU1owcU1Oc3J2STFqQTVWeGF1SXhrQlBVMER0TklreWMyK3hsdTR0cVdpSjkvOHl3Zk00eFZxd1h4YnVrV0wyRXJFeUVzaUZ6U3EvMXE5VHdFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0MTg4ODUxCWZpbGU6U3RyYXRhLTAuMi4xMy1saW51eC14ODZfNjQuQXBwSW1hZ2UKRWNvYXBWZ0NXbW0zRm1vRyt1RHdvaDVHTzVGTFpqWXJVQTNBb2JBTHVYV0FldDZQTjB0QXZmYzc5TE12bllaVGdRemlwYjMyOXk4M0djVzFmdk83QlE9PQo=",
+    "size": 305326584,
+    "url": "https://github.com/Niko1221/Strata/releases/latest/download/Strata-0.2.13-linux-x86_64.AppImage"
+   },
+   "windows-x86_64": {
+    "sha256": "0da27b00200797a85d79211245ecb094dbe5d0bab7f958b1defdf26fee55627b",
+    "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZUgxSUZtWm13dHFTOFZpSWxHK3JQZGR5c0N5YnJJSUloSlBsRFI2bWdGVTVmV2VqaGpHWTg0WHA0RWNZc0J6S3pGVkUyV0wxVzhneFpiY0R0dGNCSU1KOFozZFhMZXd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0MTg3Mzc2CWZpbGU6U3RyYXRhLTAuMi4xMy13aW5kb3dzLXg2NC1zZXR1cC5leGUKYlg3eGxRVDg2Yk9VZDc2NnBrWEJ1dEJhOE5TMW9Wb3pMRHYxMWI3cnROQXFLTlBXQkgwVDlhMVFvaFY3bnYrZHhpZ2c5OUtUSkU5eCtnQjBKSmMzQVE9PQo=",
+    "size": 113296921,
+    "url": "https://github.com/Niko1221/Strata/releases/latest/download/Strata-0.2.13-windows-x64-setup.exe"
+   }
+  },
+  "pub_date": "2026-11-09T09:33:21Z",
+  "version": "0.2.13"
+ },
+ "channel": "stable",
+ "control": {
+  "packages": [
+   {
+    "entry": "strata.py",
+    "format": "tar.gz",
+    "installed_bytes": 336744864,
+    "platform": "linux-x86_64",
+    "sha256": "73fb612848cf00fa1072623029b35405bbbb63e3f4c688fe6f38c78e3fc022ac",
+    "size": 100087576,
+    "url": "strata-control-0.1.59.1-linux-x86_64.tar.gz"
+   }
+  ],
+  "version": "0.1.59.1"
+ },
+ "drafters": {
+  "packages": [
+   {
+    "backends": [
+     "sycl"
+    ],
+    "base": "incoai/Qwen3.8-Flash-Next-DFlash2@a22a1744e85c17364dcc54a6a420af7135d4c7f6",
+    "licence": "Apache-2.0",
+    "name": "qwen3.8-flash-next-dflash2.strata1.q4_0-bf16sel.pack",
+    "notes": "",
+    "sha256": "34ca17fee701ff088b6069acc35a26661d237953f5d114be0a3f7dae3ec5cda9",
+    "size": 522458112,
+    "url": "qwen3.8-flash-next-dflash2.strata1.q4_0-bf16sel.pack",
+    "version": "1"
+   },
+   {
+    "backends": [
+     "metal",
+     "cuda",
+     "hip"
+    ],
+    "base": "incoai/Qwen3.8-Flash-Next-DFlash2@a22a1744e85c17364dcc54a6a420af7135d4c7f6",
+    "licence": "Apache-2.0",
+    "name": "qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+    "notes": "",
+    "sha256": "4df2e5ab2b47c064afbe662e16e4f06569877125c2d0e2123a4ac755266c664c",
+    "size": 339694592,
+    "url": "qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+    "version": "1"
+   }
+  ]
+ },
+ "dsv41": {
+  "packages": [
+   {
+    "archs": [
+     "sm_86",
+     "sm_89",
+     "sm_120",
+     "compute_120"
+    ],
+    "backend": "cuda",
+    "build_id": "712fec6b4297+dsv41+cuda13.0",
+    "format": "tar.gz",
+    "installed_bytes": 697611854,
+    "manifest_sha256": "bb774889c7b5a3fa981762ac3033fed78ae2c2b089cf7777e4942e4a95a5d446",
+    "min_driver": {
+     "nvidia": "580.65"
+    },
+    "min_runtime": null,
+    "notes": "",
+    "platform": "linux-x86_64",
+    "sha256": "4440a62b6aaf51d740f8c37fcc0e7b28cf79ba37aaa199a214b98067c5bf36ad",
+    "size": 445221867,
+    "url": "strata-dsv41-0.1.59-linux-x86_64-cuda-cuda13.tar.gz",
+    "variant": "cuda13",
+    "version": "0.1.59"
+   },
+   {
+    "archs": [
+     "gfx1200",
+     "gfx1201"
+    ],
+    "backend": "hip",
+    "build_id": "712fec6b4297+dsv41+rocm",
+    "format": "tar.gz",
+    "installed_bytes": 1227883485,
+    "manifest_sha256": "9541db6093cbc97929db44390f9da7c9b687f5b308d69f95bc102ecfd4046ad4",
+    "min_driver": {},
+    "min_runtime": null,
+    "notes": "",
+    "platform": "linux-x86_64",
+    "sha256": "fcc7b94f8274887b532a40e10817b58adf62ef7f2c9c32bb4b6317e224aa58d0",
+    "size": 367074106,
+    "url": "strata-dsv41-0.1.59-linux-x86_64-hip-rx9070.tar.gz",
+    "variant": "rx9070",
+    "version": "0.1.59"
+   },
+   {
+    "archs": [
+     "apple-gpu"
+    ],
+    "backend": "metal",
+    "build_id": "712fec6b4",
+    "format": "tar.gz",
+    "installed_bytes": 4833527,
+    "manifest_sha256": "3e821f365feeb7b45374bd0c5f5cd2dde272118ffc294a107ca4d7ab86625293",
+    "min_driver": {},
+    "min_runtime": null,
+    "notes": "",
+    "platform": "macos-arm64",
+    "sha256": "2fcbd44259db297782b0bdf54065b65a3882a0f52723b12940fdff40b928013d",
+    "size": 1809511,
+    "url": "strata-dsv41-0.1.59-macos-arm64-metal.tar.gz",
+    "variant": "",
+    "version": "0.1.59"
+   },
+   {
+    "archs": [
+     "sm_86",
+     "sm_89",
+     "sm_120",
+     "compute_120"
+    ],
+    "backend": "cuda",
+    "build_id": "712fec6b4297+dsv41+cuda13.0",
+    "format": "tar.gz",
+    "installed_bytes": 626782213,
+    "manifest_sha256": "5a54612300e57eea89cdac94be3102d936beb943cb6916d220ff351a23e801d1",
+    "min_driver": {
+     "nvidia": "580.65"
+    },
+    "min_runtime": null,
+    "notes": "",
+    "platform": "windows-x86_64",
+    "sha256": "1ae0f2d7c820e5b5b3c02cdafc86dbdddb6d7a66aa4bde70309a3e78aa714d2c",
+    "size": 422621585,
+    "url": "strata-dsv41-0.1.59-windows-x86_64-cuda-cuda13.tar.gz",
+    "variant": "cuda13",
+    "version": "0.1.59"
+   },
+   {
+    "archs": [
+     "gfx1151"
+    ],
+    "backend": "hip",
+    "build_id": "712fec6b4297+dsv41+rocm-win10.2.0a20260930",
+    "format": "tar.gz",
+    "installed_bytes": 400410927,
+    "manifest_sha256": "b8d54f86563a64777008e259c4f25984af51cd27d0300af30caa28f3c9c4d511",
+    "min_driver": {},
+    "min_runtime": null,
+    "notes": "DeepSeek-V4.1-Flash for AMD Ryzen AI Max (Strix Halo, gfx1151) on Windows; the ROCm runtime comes from the rdna3 Qwen package",
+    "platform": "windows-x86_64",
+    "sha256": "3e10beaedbd24c94c9f107c106afca93be177c82200890bae3beb92cee447834",
+    "size": 137202725,
+    "url": "strata-dsv41-0.1.59-windows-x86_64-hip-rdna3.tar.gz",
+    "variant": "rdna3",
+    "version": "0.1.59"
+   }
+  ]
+ },
+ "engine": {
+  "packages": [
+   {
+    "archs": [
+     "sm_60",
+     "sm_61",
+     "sm_70",
+     "sm_75",
+     "sm_80",
+     "sm_86",
+     "sm_89",
+     "compute_89"
+    ],
+    "backend": "cuda",
+    "build_id": "712fec6b4297+cuda12.9",
+    "format": "tar.gz",
+    "installed_bytes": 1590703519,
+    "manifest_sha256": "f2b0bfa78920d2145b7353f040748b3aebe6ee4e9f0e38565c23680a49f05af8",
+    "min_driver": {
+     "nvidia": "575.51"
+    },
+    "min_runtime": null,
+    "notes": "",
+    "platform": "linux-x86_64",
+    "sha256": "4bf321cb0c2d7ff15fe221f22a29aeb8371f24fa77a4425c920eb01a520babbc",
+    "size": 949797317,
+    "url": "strata-engine-0.1.59-linux-x86_64-cuda-cuda12.tar.gz",
+    "variant": "cuda12",
+    "version": "0.1.59"
+   },
+   {
+    "archs": [
+     "sm_75",
+     "sm_86",
+     "sm_89",
+     "sm_120",
+     "compute_120"
+    ],
+    "backend": "cuda",
+    "build_id": "712fec6b4297+cuda13.0",
+    "format": "tar.gz",
+    "installed_bytes": 1191450046,
+    "manifest_sha256": "076b8a35d5d16d78b55c485f50a9cdf7dc0e7904e15b5bb2d91ac47bccff8609",
+    "min_driver": {
+     "nvidia": "580.65"
+    },
+    "min_runtime": null,
+    "notes": "",
+    "platform": "linux-x86_64",
+    "sha256": "42ab04fa3201e41bef5fac28c05f5c35c909419ec937d879b505bf1516742610",
+    "size": 723498702,
+    "url": "strata-engine-0.1.59-linux-x86_64-cuda-cuda13.tar.gz",
+    "variant": "cuda13",
+    "version": "0.1.59"
+   },
+   {
+    "archs": [
+     "gfx1151"
+    ],
+    "backend": "hip",
+    "build_id": "712fec6b4297+rocm",
+    "format": "tar.gz",
+    "installed_bytes": 1105528266,
+    "manifest_sha256": "eda8da8ba15aa0223c35b42c1d71616b98e0d42027936e4c9206e6fff1d75a72",
+    "min_driver": {},
+    "min_runtime": null,
+    "notes": "AMD halo build: engine, CPU picture reader, GPU picture reader",
+    "platform": "linux-x86_64",
+    "sha256": "4c49974caad5e23bc5bff74cec3baa12c72c14e7958967a51db4c665be9191f9",
+    "size": 247306014,
+    "url": "strata-engine-0.1.59-linux-x86_64-hip-halo.tar.gz",
+    "variant": "halo",
+    "version": "0.1.59"
+   },
+   {
+    "archs": [
+     "gfx1030",
+     "gfx1031"
+    ],
+    "backend": "hip",
+    "build_id": "712fec6b4297+rocm",
+    "format": "tar.gz",
+    "installed_bytes": 1025863599,
+    "manifest_sha256": "6670873ce5af7f9af62a67557ee818d94f0bd1d30b2d5276629829eddd9899a3",
+    "min_driver": {},
+    "min_runtime": null,
+    "notes": "AMD rx6000 build: engine, CPU picture reader, GPU picture reader (built, not tested on a real RX 6000 card)",
+    "platform": "linux-x86_64",
+    "sha256": "9bfb3f8fb20bf4b5802a3bbc5d0494e759ab9f5a02a443d9e98f2cfb5b354dca",
+    "size": 205418395,
+    "url": "strata-engine-0.1.59-linux-x86_64-hip-rx6000.tar.gz",
+    "variant": "rx6000",
+    "version": "0.1.59"
+   },
+   {
+    "archs": [
+     "gfx1100",
+     "gfx1101",
+     "gfx1102"
+    ],
+    "backend": "hip",
+    "build_id": "712fec6b4297+rocm",
+    "format": "tar.gz",
+    "installed_bytes": 1422061246,
+    "manifest_sha256": "df4a624b9493086e57e8195fb59a994e26c3b38226c456a7d4d0859a79493367",
+    "min_driver": {},
+    "min_runtime": null,
+    "notes": "AMD rx7900 build: engine, CPU picture reader, GPU picture reader",
+    "platform": "linux-x86_64",
+    "sha256": "9ba0e3e33a1dad14870df46d9fc70e7cd2e5d5690196c8e4b39cc3aa1b261059",
+    "size": 328248054,
+    "url": "strata-engine-0.1.59-linux-x86_64-hip-rx7900.tar.gz",
+    "variant": "rx7900",
+    "version": "0.1.59"
+   },
+   {
+    "archs": [
+     "gfx1200",
+     "gfx1201"
+    ],
+    "backend": "hip",
+    "build_id": "712fec6b4297+rocm",
+    "format": "tar.gz",
+    "installed_bytes": 2478794320,
+    "manifest_sha256": "1ed5dace3a938de68d3b632724c4f46f7e184fd5cdd2588ccc05208c3ecaf287",
+    "min_driver": {},
+    "min_runtime": null,
+    "notes": "AMD rx9070 build: engine, CPU picture reader, GPU picture reader (TheRock 7.13.0 runtime libraries)",
+    "platform": "linux-x86_64",
+    "sha256": "de894c5df40ec13136e71bcbc972ff4200858a24b5e02fd07a46d907e3c848ad",
+    "size": 673627766,
+    "url": "strata-engine-0.1.59-linux-x86_64-hip-rx9070.tar.gz",
+    "variant": "rx9070",
+    "version": "0.1.59"
+   },
+   {
+    "archs": [
+     "intel-arc"
+    ],
+    "backend": "sycl",
+    "build_id": "712fec6b4297c9cfd32ab43daaa2979a9aa01edf-oneapi2026.1.1",
+    "format": "tar.gz",
+    "installed_bytes": 685535209,
+    "manifest_sha256": "012a40354bd0cdcb73a9b3435c03d4e661071de8ae840a553047bb228cff6243",
+    "min_driver": {},
+    "min_runtime": null,
+    "notes": "",
+    "platform": "linux-x86_64",
+    "sha256": "8b2586ab57a2ad8df593d11dc6a3509620ca49fb352692ae0f7f4f7d014a7839",
+    "size": 186923151,
+    "url": "strata-engine-0.1.59-linux-x86_64-sycl.tar.gz",
+    "variant": "",
+    "version": "0.1.59"
+   },
+   {
+    "archs": [
+     "apple-gpu"
+    ],
+    "backend": "metal",
+    "build_id": "712fec6b4+metal",
+    "format": "tar.gz",
+    "installed_bytes": 15362828,
+    "manifest_sha256": "252557c32e77bc0c170d9ee5c7585c402c688f97f930014a51806b2309647bac",
+    "min_driver": {},
+    "min_runtime": null,
+    "notes": "",
+    "platform": "macos-arm64",
+    "sha256": "9d326745eaebf24248968c145908aca5616ad8562dbca9c3aa327164724a517d",
+    "size": 5535163,
+    "url": "strata-engine-0.1.59-macos-arm64-metal.tar.gz",
+    "variant": "",
+    "version": "0.1.59"
+   },
+   {
+    "archs": [
+     "sm_60",
+     "sm_61",
+     "sm_70",
+     "sm_75",
+     "sm_80",
+     "sm_86",
+     "sm_89",
+     "compute_89"
+    ],
+    "backend": "cuda",
+    "build_id": "712fec6b4297+cuda12.9",
+    "format": "tar.gz",
+    "installed_bytes": 1488370668,
+    "manifest_sha256": "ac44033e6df450af9d7638922b2f9be7566eb414f465554252fca9e0a8673f5d",
+    "min_driver": {
+     "nvidia": "576.02"
+    },
+    "min_runtime": null,
+    "notes": "0.2.9 NVIDIA cuda12 engine with the CUDA picture reader (strata-vision); cudart and cublas bundled",
+    "platform": "windows-x86_64",
+    "sha256": "934ac7f321e89a8935c26037ff32fcc0acce526e492c544b98aaf5dec86dbe46",
+    "size": 918785672,
+    "url": "strata-engine-0.1.59-windows-x86_64-cuda-cuda12.tar.gz",
+    "variant": "cuda12",
+    "version": "0.1.59"
+   },
+   {
+    "archs": [
+     "sm_75",
+     "sm_86",
+     "sm_89",
+     "sm_120",
+     "compute_120"
+    ],
+    "backend": "cuda",
+    "build_id": "712fec6b4297+cuda13.0",
+    "format": "tar.gz",
+    "installed_bytes": 978450912,
+    "manifest_sha256": "102238fc50b9941a990cafcb0ead565eaf34ae235685d8fbdd4471774f066f88",
+    "min_driver": {
+     "nvidia": "580.65"
+    },
+    "min_runtime": null,
+    "notes": "0.2.9 NVIDIA cuda13 engine with the CUDA picture reader (strata-vision); cudart and cublas bundled",
+    "platform": "windows-x86_64",
+    "sha256": "3f071a7ccbbf3dcdefed8bff777896d8dd0b580417a078154a7d2c2402ec4158",
+    "size": 630783433,
+    "url": "strata-engine-0.1.59-windows-x86_64-cuda-cuda13.tar.gz",
+    "variant": "cuda13",
+    "version": "0.1.59"
+   },
+   {
+    "archs": [
+     "gfx1030",
+     "gfx1031"
+    ],
+    "backend": "hip",
+    "build_id": "712fec6b4297+rocm-win10.2.0a20260930",
+    "format": "tar.gz",
+    "installed_bytes": 583497487,
+    "manifest_sha256": "7e84f07542aa375a96d37dfab55c8b5d02460ba63da04ddfea5cff04d154e97c",
+    "min_driver": {},
+    "min_runtime": null,
+    "notes": "AMD RX 6000 (gfx1030, gfx1031; built, not tested on a real RX 6000 card); engine, CPU picture reader, GPU picture reader, hipBLASLt tuning tables",
+    "platform": "windows-x86_64",
+    "sha256": "a0cf76ff186f71dbc750b000c9ca54344e0e4a8081d4eef84870e49b88cd0a2a",
+    "size": 174680888,
+    "url": "strata-engine-0.1.59-windows-x86_64-hip-rdna2.tar.gz",
+    "variant": "rdna2",
+    "version": "0.1.59"
+   },
+   {
+    "archs": [
+     "gfx1100",
+     "gfx1101",
+     "gfx1102",
+     "gfx1151"
+    ],
+    "backend": "hip",
+    "build_id": "712fec6b4297+rocm-win10.2.0a20260930",
+    "format": "tar.gz",
+    "installed_bytes": 898242278,
+    "manifest_sha256": "11da9934cbe15e28e7300d06563469be83edef4736acd8e827fe132dfb40b1fe",
+    "min_driver": {},
+    "min_runtime": null,
+    "notes": "AMD rdna3: RX 7000 (gfx1100, gfx1101, gfx1102) and Ryzen AI Max (gfx1151); engine, CPU picture reader, GPU picture reader, hipBLASLt tuning tables",
+    "platform": "windows-x86_64",
+    "sha256": "418ea947b7bfc088677ac012eeaad7a3184444707801541e34b4abfe5f19b9da",
+    "size": 282085509,
+    "url": "strata-engine-0.1.59-windows-x86_64-hip-rdna3.tar.gz",
+    "variant": "rdna3",
+    "version": "0.1.59"
+   },
+   {
+    "archs": [
+     "gfx1200",
+     "gfx1201"
+    ],
+    "backend": "hip",
+    "build_id": "712fec6b4297+rocm-win10.2.0a20260930",
+    "format": "tar.gz",
+    "installed_bytes": 1009617047,
+    "manifest_sha256": "a3ad266a0a49f9faf4789cbe4d18a39515a729754615493eb13d45b15d980a05",
+    "min_driver": {},
+    "min_runtime": null,
+    "notes": "AMD RX 9000 and Radeon AI PRO R9700 (gfx1200, gfx1201); engine, CPU picture reader, GPU picture reader, hipBLASLt tuning tables",
+    "platform": "windows-x86_64",
+    "sha256": "a5ef46b93a2ccf3782f39fd1ac7cd03e3a65c906ced864083c21835aba6f806b",
+    "size": 570519486,
+    "url": "strata-engine-0.1.59-windows-x86_64-hip-rx9070.tar.gz",
+    "variant": "rx9070",
+    "version": "0.1.59"
+   }
+  ]
+ },
+ "expires_at": null,
+ "feed": "strata-updates",
+ "generated_at": "2026-11-09T15:05:37Z",
+ "schema_version": 1,
+ "sequence": 124
+}

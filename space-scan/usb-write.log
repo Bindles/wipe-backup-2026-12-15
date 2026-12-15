@@ -1,0 +1,52 @@
+
+[00:35:42] Target disk 1: ' USB DISK 2.0' 28.85 GB, bus USB, boot=False, system=False, readOnly=False
+[00:35:42] ISO: C:\Users\B1NDL\Downloads\omarchy-4.6.1-x86.iso (6427947008 bytes)
+[00:35:42] Hashing ISO (SHA-256)...
+[00:35:50] ISO SHA-256: 9421056d1963885737e2748ccd8e4c64776a04c335588c8dd70c97b621d4a594
+[00:35:50] ISO hash OK.
+[00:35:50] Dismounting volume D: ...
+[00:35:51] diskpart clean, try 1 ...
+Microsoft DiskPart version 10.0.26100.1150
+
+Copyright (C) Microsoft Corporation.
+On computer: AW-AURORA-R13
+
+DISKPART> 
+Disk 1 is now the selected disk.
+
+DISKPART> 
+DiskPart succeeded in cleaning the disk.
+
+DISKPART> 
+DISKPART>
+[00:35:57] Disk cleaned.
+[00:35:57] Writing ISO to \\.\PhysicalDrive1 ...
+[00:36:28]   256.0 / 6,130.2 MB  (8.3 MB/s)
+[00:36:59]   512.0 / 6,130.2 MB  (8.4 MB/s)
+[00:37:29]   768.0 / 6,130.2 MB  (8.4 MB/s)
+[00:38:01]   1,024.0 / 6,130.2 MB  (8.3 MB/s)
+[00:38:31]   1,280.0 / 6,130.2 MB  (8.3 MB/s)
+[00:39:03]   1,536.0 / 6,130.2 MB  (8.3 MB/s)
+[00:39:35]   1,792.0 / 6,130.2 MB  (8.2 MB/s)
+[00:40:07]   2,048.0 / 6,130.2 MB  (8.2 MB/s)
+[00:40:38]   2,304.0 / 6,130.2 MB  (8.2 MB/s)
+[00:41:10]   2,560.0 / 6,130.2 MB  (8.2 MB/s)
+[00:41:42]   2,816.0 / 6,130.2 MB  (8.2 MB/s)
+[00:42:13]   3,072.0 / 6,130.2 MB  (8.2 MB/s)
+[00:42:45]   3,328.0 / 6,130.2 MB  (8.2 MB/s)
+[00:43:17]   3,584.0 / 6,130.2 MB  (8.1 MB/s)
+[00:43:49]   3,840.0 / 6,130.2 MB  (8.1 MB/s)
+[00:44:20]   4,096.0 / 6,130.2 MB  (8.1 MB/s)
+[00:44:53]   4,352.0 / 6,130.2 MB  (8.1 MB/s)
+[00:45:25]   4,608.0 / 6,130.2 MB  (8.1 MB/s)
+[00:45:57]   4,864.0 / 6,130.2 MB  (8.1 MB/s)
+[00:46:28]   5,120.0 / 6,130.2 MB  (8.1 MB/s)
+[00:47:00]   5,376.0 / 6,130.2 MB  (8.1 MB/s)
+[00:47:32]   5,632.0 / 6,130.2 MB  (8.1 MB/s)
+[00:48:03]   5,888.0 / 6,130.2 MB  (8.1 MB/s)
+[00:48:33] Wrote 6427947008 bytes in 756 s.
+[00:48:33] Cleared last 1 MB of the disk.
+[00:48:33] Verify OK: first 1 MB matches.
+[00:48:33] Verify OK: last 1 MB matches.
+[00:48:36] Done. Disk 1 is now partition style GPT.
+[00:48:36] USB WRITE SUCCESS
