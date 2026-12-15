@@ -58,13 +58,15 @@ Field rules:
 
 Unknown extra fields are not trusted. A reader validates the fields above before using any scope entry.
 
+Size limit: **16 KiB** (16,384 bytes UTF-8). An envelope larger than the limit fails closed.
+
 ## 4. Read rules
 
 1. Parse `auth.v2` once per request as one JSON string. Never merge partial results from two parses.
 2. If `auth.v2` is present:
    - It must be valid JSON, an object, `v == 2`, and a valid `scopes` object.
-   - Every scope entry that is used must have valid required fields.
-   - If the value is malformed, has a wrong type, is missing a required field, or has an unsupported version, **fail closed**: treat the request as signed out for every scope. Never keep a partial parse. Never fall back to legacy flat keys when `auth.v2` is present.
+   - **Every** scope entry must have valid required fields. One malformed entry invalidates the whole envelope.
+   - If the value is malformed, has a wrong type, is missing a required field, exceeds the size limit, or has an unsupported version, **fail closed**: treat the request as signed out for every scope. Never keep a partial parse. Never fall back to legacy flat keys when `auth.v2` is present.
 3. If `auth.v2` is absent:
    - Read the legacy flat keys as the `user` scope only.
    - Legacy mapping: `auth.user_id` -> `scopes.user.user_id`, `auth.session_version` -> `scopes.user.session_version`, `auth.signed_in_at` -> `scopes.user.started_at`, legacy CSRF key -> `scopes.user.csrf`.
@@ -72,15 +74,16 @@ Unknown extra fields are not trusted. A reader validates the fields above before
 4. A successful read from legacy keys migrates on the next write. Writes use `auth.v2` only.
 5. A missing `auth.v2` with absent or invalid legacy keys is simply signed out; it is not a hard error.
 6. An empty `scopes` object is a valid envelope and means signed out.
+7. A stale `session_version`, an expired timeout, or a missing/locked/unconfirmed account invalidates **only that scope's entry**. Other valid scopes in the envelope stay authenticated. Remove only the invalid entry on the next write.
 
 ## 5. Write and rotation rules
 
 1. **Writes use `auth.v2` only.** Never write legacy flat keys after this spec lands.
 2. **Sign-in updates one scope.** Snapshot the full envelope, regenerate the session credential, replace only the acting scope's entry, then write the full envelope back. Other scopes in the envelope stay intact.
-3. **Sign-out updates one scope.** Remove only the acting scope's entry and its remember cookie/token. Other scopes stay intact. If no scope entries remain, write `{ "v": 2, "scopes": {} }` (or remove `auth.v2` and all legacy keys together); never resurrect legacy keys.
+3. **Sign-out updates one scope.** Remove only the acting scope's entry and its remember cookie/token. Other scopes stay intact. If no scope entries remain, write `{ "v": 2, "scopes": {} }` (or remove `auth.v2` and legacy signed-in keys together); never resurrect legacy keys.
 4. **Rotation snapshots the full envelope.** Regenerating the session id must not drop other scopes. If the session backend (`cycle_id()` in tower-sessions, or a custom backend) drops data during rotation, re-insert the complete envelope after rotation and before commit.
 5. **CSRF is per scope.** The CSRF token lives inside the acting scope's entry. A form on one scope's mount uses that scope's token. A token from another scope is rejected.
-6. **Legacy migration on write.** If the request was authenticated through legacy keys, copy the `user` scope into the envelope on the next mutation and remove the legacy flat keys.
+6. **Legacy migration on write.** If the request was authenticated through legacy keys, copy the `user` scope into the envelope on the next mutation and remove only the legacy signed-in keys (`auth.user_id`, `auth.session_version`, `auth.signed_in_at` and the legacy CSRF key). Leave pending TOTP challenge keys (such as `auth.totp_*`) and non-auth app keys untouched.
 7. **Atomic envelope.** Never write a half-built envelope. If a concurrent request changes the same session, re-read and retry; do not drop another scope silently.
 8. **Non-auth session data stays outside `auth.v2`.** Application session keys are not put inside the auth envelope and are not wiped when a scope signs out.
 
@@ -129,9 +132,11 @@ The checked implementations use flat keys named `auth.user_id`, `auth.session_ve
 | `auth.signed_in_at` | `started_at` |
 | legacy CSRF key for the default scope | `csrf` |
 
-If a legacy signed-in session has no CSRF value, do not invent one on read. The next write creates a fresh CSRF token for the scope. All other legacy keys are removed on the next auth write; non-auth app keys stay untouched.
+If a legacy signed-in session has no CSRF value, do not invent one on read. The next write creates a fresh CSRF token for the scope. Only the legacy signed-in keys (`auth.user_id`, `auth.session_version`, `auth.signed_in_at` and the legacy CSRF key) are removed on the next auth write; non-auth app keys and pending TOTP challenge keys (such as `auth.totp_*`) stay untouched.
 
-## 8. Fail-closed checklist
+## 8. Fail-closed and per-scope invalidation checklist
+
+### Whole-envelope failures — fail closed for every scope
 
 Treat the request as signed out for all scopes when any of these is true:
 
@@ -139,18 +144,27 @@ Treat the request as signed out for all scopes when any of these is true:
 - Root is not an object, or `v` is missing, not an integer, or not `2`.
 - `scopes` is missing or not an object.
 - A scope name is invalid or reserved.
-- A required field in a scope entry is missing or has the wrong type.
+- A required field in any scope entry is missing or has the wrong type.
 - `user_id` is not a canonical decimal string; `session_version` is negative; `started_at` is not an integer; `csrf` is empty.
-- The account row's session version does not match `session_version` for that scope.
-- The scope's session timeout has elapsed.
+- The envelope exceeds the 16 KiB size limit.
 
 Never authenticate one scope from a partial parse. Never downgrade an invalid `auth.v2` envelope to legacy flat keys.
+
+### Per-scope invalidation — clear only that scope
+
+When an otherwise valid envelope has an entry that is no longer valid for its account, invalidate or remove **only that scope's entry** and leave every other valid scope authenticated:
+
+- The account row's `session_version` does not match the entry's `session_version`.
+- The scope's session timeout has elapsed (using its `started_at`).
+- The account is missing, locked or unconfirmed under the existing auth rules.
+
+A server-side version bump or timeout in one scope must never sign out another scope. Test in T4.
 
 ## 9. Go-specific risks recorded in the chat
 
 - Go `SignOut` calls `sess.Destroy()` and revokes the account's remember tokens. Under this spec, sign-out must remove only the named scope entry, its remember cookie/token, and keep other scopes intact. Test in both directions (T3 and T7). Track in GSC-08.
 - Go keeps one flat session map and one CSRF token per session. Under `auth.v2`, CSRF moves inside each scope entry; `Session` gains scope-aware accessors or the adapter stores the envelope directly. Track in GSC-06, GSC-07 and GSC-10.
-- Go ships an in-memory session store; a host may supply another store. The session envelope is stored as a session value, so the storage shape does not change the HTTP contract. Track the shared-store seam in GSC-25.
+- Go ships only an in-memory `SessionStore`; the shared cross-process backend seam is not shipped yet (`Bindles/ironauth/PARITY.md` records this gap). The session envelope is stored as a session value, so the storage choice does not change the HTTP contract. Track the seam in GSC-25.
 - Open Go gap in `Bindles/ironauth/PARITY.md`: a TOTP code can be used twice within its window. Not directly part of the envelope, but Go parity is not complete until it closes. Track in GSC-26.
 
 ## 10. Test IDs
@@ -180,7 +194,7 @@ Never authenticate one scope from a partial parse. Never downgrade an invalid `a
 - **T1** User signs in, then Admin signs in; both sessions remain valid. **Cross-scope proof.**
 - **T2** A user session cookie cannot open an admin page.
 - **T3** User signs out; the Admin session remains valid. **Cross-scope proof.**
-- **T4** Admin signs in or rotates again; the User session remains valid.
+- **T4** Admin signs in or rotates again, or the Admin account's `session_version` changes or the Admin session times out; the User session remains valid and only the Admin scope is cleared.
 - **T5** A user API token on an admin route returns `401`, not `403`.
 - **T6** A CSRF token from the user mount fails on the admin mount; the admin token works.
 - **T7** Admin signs out; the User session remains valid. **Cross-scope proof.**
@@ -188,7 +202,7 @@ Never authenticate one scope from a partial parse. Never downgrade an invalid `a
 - **T9** An old flat session is read as `user` and rewritten as `auth.v2` on the next write.
 - **T10** Admin reset mail links to `/admin/auth`, not `/auth`; remember cookies on both scopes stay independent.
 
-**T1, T3 and T7 prove that two scopes survive sign-in and sign-out of the other scope.**
+**T1, T3 and T7 prove that two scopes survive sign-in and sign-out of the other scope.** T4 proves that a server-side version bump or timeout clears only that scope.
 
 ## 11. Conformance vectors
 
@@ -212,3 +226,4 @@ Never authenticate one scope from a partial parse. Never downgrade an invalid `a
 - `Bindles/iron/AUTH_SCOPES.md` (2026-12-14) is the fuller public scope/mount design and already decides per-scope tables, empty default prefix, `/auth` default prefix, `/<scope>/auth` for named scopes, distinct cookie names, scope on the principal and Go parity card `GO-AUTH-01`. Its envelope sketch is a top-level map `{ "user": {...}, "admin": {...} }` without a version or `scopes` wrapper. This file is the later chat spec: **use `{ "v": 2, "scopes": { ... } }` and fail closed on malformed or unsupported versions**.
 - Exact field naming for `started_at` vs existing `auth.signed_in_at` must be consistent at implementation: `auth.v2` uses `started_at`, legacy `auth.signed_in_at` maps to it.
 - The exact original card titles behind U1–U17, T1–T10 and C-01..C-06 were not kept in the session summary; the lists above are the restated implementation plan from the recorded decisions.
+- The 16 KiB envelope bound and the exact legacy-key cleanup list are decisions written here to close ambiguity during recovery; they follow the fail-closed rule and can be tuned before code.

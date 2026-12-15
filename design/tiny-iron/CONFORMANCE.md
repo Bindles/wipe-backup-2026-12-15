@@ -21,18 +21,7 @@ Planned root doc for the iron repo. Recovered from the 2026-12-15 chats; a longe
 
 ## Defaults checked on 2026-12-15
 
-Checked against Rust `crates/iron-auth-core/src/config.rs` and Go `Bindles/ironauth` main `00e0ee1`, `auth/types.go`.
-
-| Setting | Rust | Go (checked) | Target |
-|---|---|---|---|
-| Session timeout | 30 min | 30 min | aligned |
-| Remember me | 30 days | 30 days | aligned |
-| Max attempts | 5 | 5 | aligned |
-| Password length | 15–128 | `MinPasswordLength` 12, max 128 | raise Go minimum to 15; release note |
-| Login throttle | 10 per 5 min; IP budget 4× wider | 10 per 5 min; IP budget 4× wider | aligned; scope account keys under AUTH-01 |
-| TOTP | 30 s period, skew 1, 6 digits, 10 recovery codes, 5 min challenge | same | aligned |
-
-The earlier recovered note said "check" for Go timeout, remember and max attempts. The check above confirms those three already align; only `MinPasswordLength` is off by default.
+Checked against Rust `crates/iron-auth-core/src/config.rs` and Go `Bindles/ironauth` main `00e0ee1`, `auth/types.go`. Every auth default aligns except Go `MinPasswordLength` default 12 vs Rust 15 (max 128 matches). The earlier recovered note said "check" for Go timeout, remember and max attempts; the check confirms those three already align. The single source of truth for the full table and Go actions is [`GO-PARITY.md`](GO-PARITY.md).
 
 ## Cards
 

@@ -49,7 +49,7 @@ The chat plan split Rust AUTH-01 into **C-01..C-06**. The breakdown below is res
 | C-02 | `auth.v2` envelope core | C-01 | One-key JSON envelope with version and scopes; parse/write helpers; legacy flat keys read as `user`; malformed/unsupported fails closed; unit tests U1–U17 pass. |
 | C-03 | Adapter bridge | C-02 | Axum/Actix sign-in, rotation, sign-out and CSRF touch one scope only; other scopes survive; cookies are per scope; integration T1–T10 pass. |
 | C-04 | Schema, migration and generator | C-01 | Per-scope four-table schema with prefixed indexes on SQLite and Postgres; one idempotent migration per scope; `iron g auth <Scope>` wires mount, mailer and view path. |
-| C-05 | Isolation tests and shared vectors | C-02, C-03, C-04 | Isolation cases pass; `auth.scopes` vectors added to both `conformance/vectors.json` copies and pass in Rust; Go stays tracked by GSC cards until it passes. |
+| C-05 | Isolation tests and shared vectors | C-02, C-03, C-04 | Isolation cases pass, including T4 (a version bump or timeout clears only one scope); `auth.scopes` vectors added to both `conformance/vectors.json` copies and pass in Rust; Go stays tracked by GSC cards until it passes. |
 | C-06 | Docs and reference app | C-03, C-04, C-05 | Auth manual and examples updated; `examples/reference` has a second scope; feature table says `iron: pass, go: absent` until Go parity lands. |
 
 **ID note:** in this chat plan, C-01..C-06 are AUTH-01 subcards. The later public `Bindles/iron/KANBAN.md` reuses C-01..C-07 for the doctrine/batteries/conformance documents. Keep the two numbering schemes separate when merging.
@@ -91,7 +91,7 @@ The full card plan is in [`GO-PARITY.md`](GO-PARITY.md). It covers the Go `auth.
 | TOTP-REPLAY | Go accepts a TOTP code more than once within its window; open gap in `Bindles/ironauth/PARITY.md`. | GSC-26 |
 | SESSION-STORE | Go ships only an in-memory `SessionStore`; shared cross-process store seam is not shipped. | GSC-25 |
 
-Defaults checked on 2026-12-15 against `Bindles/ironauth` main `00e0ee1`: timeout 30 minutes, remember 30 days, max attempts 5, max password length 128, TOTP period 30s/skew 1/6 digits/10 recovery codes/5-minute challenge, throttle 10 per 5 minutes with an IP budget four times wider. All match Rust except `MinPasswordLength`. `TOTP-REPLAY` and `SESSION-STORE` come from the parity check against `Bindles/ironauth/PARITY.md` on 2026-12-15, not from the chat summary.
+Defaults checked on 2026-12-15: all auth defaults match Rust except Go `MinPasswordLength` 12 vs Rust 15. The full defaults and gap table is in [`GO-PARITY.md`](GO-PARITY.md). `TOTP-REPLAY` and `SESSION-STORE` come from the parity check against `Bindles/ironauth/PARITY.md` on 2026-12-15, not from the chat summary.
 
 ## Next move recorded before the wipe
 
