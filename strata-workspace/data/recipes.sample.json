@@ -1,0 +1,15 @@
+{
+  "_note": "ILLUSTRATIVE PLACEHOLDER DATASET. Plausible shapes for testing the engine, not verified game data. Replace with scraped BDO Codex values before shipping.",
+  "player_distribution": [20, 18, 15, 12, 10, 8, 6, 5, 4, 2],
+  "recipes": [
+    { "id": "bread",       "name": "Bread",                     "type": "cooking",    "max_tier": 1,  "max_success": 0.70, "minutes_per_attempt": 1.0, "input_cost": 45,   "output_price": 120,  "target_qty": 20 },
+    { "id": "coffee_low",  "name": "Regular Coffee",            "type": "cooking",    "max_tier": 2,  "max_success": 0.65, "minutes_per_attempt": 1.5, "input_cost": 90,   "output_price": 210,  "target_qty": 20 },
+    { "id": "croissant",   "name": "Croissant",                 "type": "cooking",    "max_tier": 4,  "max_success": 0.85, "minutes_per_attempt": 3.5, "input_cost": 210,  "output_price": 520,  "target_qty": 20 },
+    { "id": "mead",        "name": "Premium Gold Wine",         "type": "cooking",    "max_tier": 8,  "max_success": 0.92, "minutes_per_attempt": 6.0, "input_cost": 900,  "output_price": 2200, "target_qty": 20 },
+    { "id": "coffee",      "name": "Golden Coffee",             "type": "cooking",    "max_tier": 9,  "max_success": 0.95, "minutes_per_attempt": 4.5, "input_cost": 1100, "output_price": 2600, "target_qty": 20 },
+    { "id": "elixir",      "name": "Life Enhancement Potion",   "type": "alchemy",    "max_tier": 6,  "max_success": 0.78, "minutes_per_attempt": 2.0, "input_cost": 380,  "output_price": 900,  "target_qty": 30 },
+    { "id": "node",        "name": "Bottle of Five Rivers",     "type": "alchemy",    "max_tier": 10, "max_success": 0.97, "minutes_per_attempt": 8.0, "input_cost": 3400, "output_price": 7800, "target_qty": 20 },
+    { "id": "gold_ingot",  "name": "Gold Ingot",                "type": "processing", "max_tier": 10, "max_success": 0.95, "minutes_per_attempt": 7.5, "input_cost": 2900, "output_price": 6300, "target_qty": 25 },
+    { "id": "cheese",      "name": "Cheese",                    "type": "processing", "max_tier": 5,  "max_success": 0.80, "minutes_per_attempt": 2.5, "input_cost": 260,  "output_price": 640,  "target_qty": 25 }
+  ]
+}

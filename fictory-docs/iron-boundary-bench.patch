@@ -1,0 +1,241 @@
+diff --git a/crates/hotreload/Cargo.toml b/crates/hotreload/Cargo.toml
+index 78b2f94..dc3bc00 100644
+--- a/crates/hotreload/Cargo.toml
++++ b/crates/hotreload/Cargo.toml
+@@ -37,3 +37,7 @@ harness = false
+ [[bench]]
+ name = "scan"
+ harness = false
++
++[[bench]]
++name = "boundary"
++harness = false
+diff --git a/crates/hotreload/benches/boundary.rs b/crates/hotreload/benches/boundary.rs
+new file mode 100644
+index 0000000..e120c3c
+--- /dev/null
++++ b/crates/hotreload/benches/boundary.rs
+@@ -0,0 +1,223 @@
++//! Dependency-free micro-benchmarks for the hot reload wire boundary.
++//!
++//! Every exchange across the dynamic-library boundary is encoded by one side
++//! and decoded by the other, so the codec in `hotreload::protocol` runs twice
++//! per request: the host encodes a [`Request`], the guest decodes it, the guest
++//! encodes a [`Response`], and the host decodes it. This target times each half
++//! on payloads a page render produces: a bodyless GET with ordinary headers, a
++//! 4 KiB form post, and an 18 KiB HTML response.
++//!
++//! The timings include the allocations the codec makes, because those are part
++//! of what the boundary pays. Every number is machine-dependent: this target
++//! makes a regression visible on the machine that runs it, not a published
++//! performance claim. The default run prints a table; `--smoke` runs a tiny
++//! fixed workload so CI can prove the binary executes. `--filter TEXT` times
++//! only the rows whose name contains `TEXT`.
++
++use std::hint::black_box;
++use std::sync::OnceLock;
++use std::time::Instant;
++
++use hotreload::protocol::{
++    decode_request, decode_response, encode_request, encode_response, Request, Response,
++};
++
++static FILTER: OnceLock<String> = OnceLock::new();
++
++/// Run `work` in `rounds` timed rounds and print the median ns per iteration.
++///
++/// The median is used rather than the mean so one scheduling hiccup does not
++/// move the result; the loop itself is the only thing asserted on (by the
++/// compiler and the smoke run), never the timing.
++fn measure(name: &str, iterations: usize, rounds: usize, mut work: impl FnMut()) -> f64 {
++    let filter = FILTER.get().map(String::as_str).unwrap_or("");
++    if !filter.is_empty() && !name.contains(filter) {
++        return 0.0;
++    }
++    // Smoke runs divide the iteration count and can reach zero. One iteration
++    // still exercises the workload and avoids printing an infinite time.
++    let iterations = iterations.max(1);
++    for _ in 0..iterations.min(32) {
++        work();
++    }
++
++    let mut samples = Vec::with_capacity(rounds);
++    for _ in 0..rounds {
++        let start = Instant::now();
++        for _ in 0..iterations {
++            work();
++        }
++        let elapsed = start.elapsed();
++        samples.push(elapsed.as_nanos() as f64 / iterations as f64);
++    }
++    samples.sort_by(|left, right| left.total_cmp(right));
++    let median = samples[samples.len() / 2];
++
++    println!("{name:<30} {median:>12.1} ns/op   ({iterations} iterations, median of {rounds})");
++    median
++}
++
++fn headers(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
++    pairs
++        .iter()
++        .map(|(name, value)| (name.to_string(), value.to_string()))
++        .collect()
++}
++
++/// Deterministic, incompressible bytes. JSON carries them as base64, so their
++/// content does not change the encoded length.
++fn body(len: usize) -> Vec<u8> {
++    let mut state = 0x2545_f491_4f6c_dd1d_u64;
++    (0..len)
++        .map(|_| {
++            state ^= state << 13;
++            state ^= state >> 7;
++            state ^= state << 17;
++            (state >> 24) as u8
++        })
++        .collect()
++}
++
++fn main() {
++    let mut smoke = false;
++    let mut filter = String::new();
++    let mut arguments = std::env::args().skip(1);
++    while let Some(argument) = arguments.next() {
++        match argument.as_str() {
++            "--smoke" => smoke = true,
++            "--filter" => filter = arguments.next().unwrap_or_default(),
++            _ => {}
++        }
++    }
++    let _ = FILTER.set(filter);
++    // `scale` divides each benchmark's iteration count; smoke runs a tiny
++    // fixed workload, while the default run is the real measurement.
++    let (scale, rounds) = if smoke { (1_000, 1) } else { (1, 5) };
++
++    let get = Request {
++        method: "GET".into(),
++        uri: "/posts?page=2".into(),
++        headers: headers(&[
++            ("host", "127.0.0.1:3000"),
++            ("user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"),
++            ("accept", "text/html,application/xhtml+xml"),
++            ("accept-encoding", "gzip, deflate, br"),
++            ("connection", "keep-alive"),
++            ("cookie", "session=8a1f0c9d2e4b6a75; theme=dark"),
++        ]),
++        body: Vec::new(),
++    };
++    let post = Request {
++        method: "POST".into(),
++        uri: "/posts?draft=1".into(),
++        headers: headers(&[
++            ("host", "127.0.0.1:3000"),
++            ("user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"),
++            ("accept", "text/html,application/xhtml+xml"),
++            ("accept-encoding", "gzip, deflate, br"),
++            ("connection", "keep-alive"),
++            ("cookie", "session=8a1f0c9d2e4b6a75; theme=dark"),
++            ("content-type", "application/x-www-form-urlencoded"),
++            ("content-length", "4096"),
++            ("origin", "http://127.0.0.1:3000"),
++            ("referer", "http://127.0.0.1:3000/posts/new"),
++        ]),
++        body: body(4 * 1024),
++    };
++    let tiny = Response {
++        status: 200,
++        headers: headers(&[
++            ("content-type", "text/html; charset=utf-8"),
++            ("content-length", "12"),
++        ]),
++        body: b"<h1>ok</h1>".to_vec(),
++    };
++    let page = Response {
++        status: 200,
++        headers: headers(&[
++            ("content-type", "text/html; charset=utf-8"),
++            ("content-length", "18432"),
++            ("cache-control", "no-cache"),
++            ("etag", "W/\"9f2c41a7\""),
++            ("vary", "accept-encoding"),
++            ("date", "Fri, 11 Dec 2026 12:00:00 GMT"),
++            ("server", "iron"),
++            ("connection", "keep-alive"),
++        ]),
++        body: body(18 * 1024),
++    };
++
++    let get_wire = encode_request(&get).expect("encode GET");
++    let post_wire = encode_request(&post).expect("encode POST");
++    let tiny_wire = encode_response(&tiny).expect("encode tiny response");
++    let page_wire = encode_response(&page).expect("encode page response");
++
++    println!("hotreload wire boundary benchmarks — median ns/op, lower is better");
++    println!("note: machine-dependent numbers; run with `--smoke` for a fast CI check\n");
++    if smoke {
++        println!("smoke run: tiny iteration counts, not a measurement");
++    }
++    println!(
++        "{:<24} {:>10} {:>12} {:>10}",
++        "payload", "wire bytes", "body bytes", "wire/body"
++    );
++    for (label, wire, raw) in [
++        ("request GET", get_wire.len(), get.body.len()),
++        ("request POST (4 KiB)", post_wire.len(), post.body.len()),
++        ("response tiny", tiny_wire.len(), tiny.body.len()),
++        ("response page (18 KiB)", page_wire.len(), page.body.len()),
++    ] {
++        let ratio = if raw == 0 {
++            "-".to_string()
++        } else {
++            format!("{:.2}x", wire as f64 / raw as f64)
++        };
++        println!("{label:<24} {wire:>10} {raw:>12} {ratio:>10}");
++    }
++    println!();
++
++    // Half of an exchange each: the host encodes and decodes the response, the
++    // guest decodes and encodes the request.
++    measure("request GET encode", 100_000 / scale, rounds, || {
++        black_box(encode_request(black_box(&get)).expect("encode"));
++    });
++    measure("request GET decode", 100_000 / scale, rounds, || {
++        black_box(decode_request(black_box(&get_wire)).expect("decode"));
++    });
++    measure("request 4 KiB encode", 5_000 / scale, rounds, || {
++        black_box(encode_request(black_box(&post)).expect("encode"));
++    });
++    measure("request 4 KiB decode", 5_000 / scale, rounds, || {
++        black_box(decode_request(black_box(&post_wire)).expect("decode"));
++    });
++    measure("response tiny encode", 100_000 / scale, rounds, || {
++        black_box(encode_response(black_box(&tiny)).expect("encode"));
++    });
++    measure("response tiny decode", 100_000 / scale, rounds, || {
++        black_box(decode_response(black_box(&tiny_wire)).expect("decode"));
++    });
++    measure("response 18 KiB encode", 2_000 / scale, rounds, || {
++        black_box(encode_response(black_box(&page)).expect("encode"));
++    });
++    measure("response 18 KiB decode", 2_000 / scale, rounds, || {
++        black_box(decode_response(black_box(&page_wire)).expect("decode"));
++    });
++
++    // Reference memcpy of the response body: how much of the trip is codec and
++    // how much is just moving bytes.
++    let mut copy_target = vec![0u8; page.body.len()];
++    measure("copy 18 KiB", 200_000 / scale, rounds, || {
++        copy_target.copy_from_slice(black_box(&page.body));
++        black_box(&copy_target);
++    });
++
++    // One full exchange through both codecs: host encodes the request, guest
++    // decodes it, guest encodes the response, host decodes it.
++    measure("trip 4 KiB + 18 KiB", 2_000 / scale, rounds, || {
++        let request_wire = encode_request(black_box(&post)).expect("encode request");
++        let request = decode_request(black_box(&request_wire)).expect("decode request");
++        let response_wire = encode_response(black_box(&page)).expect("encode response");
++        let response = decode_response(black_box(&response_wire)).expect("decode response");
++        black_box((request, response));
++    });
++}

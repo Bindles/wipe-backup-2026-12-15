@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12141a">
+<title>Ruby + C++ Playground — live editor, IRB-style console, real-time docs</title>
+<meta name="description" content="Online editor and playground for Ruby and C++ with an IRB-style console and documentation that updates as you type.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">◆</span>
+      <strong>Playground</strong>
+      <span class="tagline">Ruby &amp; C++ · live console · docs as you type</span>
+    </div>
+
+    <nav class="lang-tabs" role="tablist" aria-label="Language">
+      <button class="tab is-active" role="tab" data-lang="ruby" aria-selected="true">Ruby</button>
+      <button class="tab" role="tab" data-lang="cpp" aria-selected="false">C++</button>
+    </nav>
+
+    <div class="actions">
+      <button id="btn-run" class="btn btn-primary" title="Run the whole program (Ctrl/Cmd + Enter)">Run</button>
+      <button id="btn-save" class="btn" title="Save snippet to your account">Save</button>
+      <button id="btn-share" class="btn" title="Copy share link">Share</button>
+      <button id="btn-clear" class="btn btn-ghost" title="Clear console">Clear</button>
+    </div>
+
+    <div class="account">
+      <div id="auth" class="auth">
+        <input id="email" type="email" autocomplete="email" placeholder="email" aria-label="email">
+        <input id="password" type="password" autocomplete="current-password" placeholder="password" aria-label="password">
+        <button id="btn-login" class="btn btn-small">Log in</button>
+        <button id="btn-signup" class="btn btn-small btn-ghost">Sign up</button>
+      </div>
+      <div id="me" class="me" hidden>
+        <span id="me-name"></span>
+        <span id="repl-status" class="status" title="IRB session status">○ console offline</span>
+        <button id="btn-logout" class="btn btn-small btn-ghost">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="pane-switch" role="tablist" aria-label="Panel">
+      <button class="seg is-active" data-pane="editor">Editor</button>
+      <button class="seg" data-pane="docs">Docs</button>
+      <button class="seg" data-pane="console">Console</button>
+    </div>
+
+    <section id="pane-editor" class="pane pane-editor" data-active="true">
+      <div class="pane-head">
+        <span id="file-name" class="filename">main.rb</span>
+        <label class="opt">
+          <span>flags</span>
+          <input id="cpp-flags" value="-std=c++20 -O2 -Wall" spellcheck="false">
+        </label>
+        <span class="hint">Ctrl/Cmd + Enter = run · click a symbol for docs</span>
+      </div>
+      <div id="editor" class="editor"></div>
+      <textarea id="editor-fallback" class="editor-fallback" hidden spellcheck="false"
+        placeholder="Monaco could not load from the CDN — plain editor fallback."></textarea>
+    </section>
+
+    <section id="pane-docs" class="pane pane-docs" data-active="false">
+      <div class="pane-head">
+        <input id="docs-search" type="search" placeholder="Search docs (e.g. tally, sort, vector)" aria-label="Search documentation">
+      </div>
+      <div id="docs-body" class="docs-body">
+        <article id="doc-card" class="doc-card">
+          <p class="doc-empty">Put the cursor on a method or class name — docs appear here in real time, like reading IRB output.</p>
+        </article>
+        <ul id="docs-list" class="docs-list"></ul>
+      </div>
+      <div class="docs-foot">
+        <span id="docs-source-note"></span>
+        <a id="docs-official" class="docs-official" hidden target="_blank" rel="noopener">official docs ↗</a>
+      </div>
+    </section>
+
+    <section id="pane-console" class="pane pane-console" data-active="false">
+      <div class="pane-head">
+        <span id="console-title">IRB console</span>
+        <span class="hint" id="console-mode-note">line-by-line REPL · history with ↑</span>
+      </div>
+      <div id="transcript" class="transcript" role="log" aria-live="polite"></div>
+      <div class="promptline">
+        <span id="prompt" class="prompt">irb(main):001:0&gt;</span>
+        <textarea id="cmd" rows="1" autocomplete="off" spellcheck="false"
+          placeholder="type a Ruby expression and press Enter"></textarea>
+      </div>
+      <div class="quickbar" id="quickbar"></div>
+    </section>
+  </main>
+
+  <aside id="drawer" class="drawer" data-open="false">
+    <div class="drawer-head">
+      <strong>Snippets</strong>
+      <button id="drawer-close" class="btn btn-small btn-ghost">Close</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

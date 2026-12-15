@@ -1,0 +1,16 @@
+default: &default
+  adapter: sqlite3
+  pool: <%= ENV.fetch("PG_MAX_REPL_SESSIONS", 20).to_i + 5 %>
+  timeout: 5000
+
+development:
+  <<: *default
+  database: db/development.sqlite3
+
+production:
+  <<: *default
+  database: db/production.sqlite3
+
+test:
+  <<: *default
+  database: db/test.sqlite3

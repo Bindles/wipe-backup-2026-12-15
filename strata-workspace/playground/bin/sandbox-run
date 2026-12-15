@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Wrapper the runner uses to enforce the limits in .env.example.
+#   bin/sandbox-run clang++ -std=c++20 -O0 -o a.out main.cpp
+# On Windows there is no ulimit/su, so Run#sandbox skips this wrapper entirely.
+set -u
+
+if [[ -n "${PG_MAX_MEM_KB:-}" ]];  then ulimit -v "$PG_MAX_MEM_KB"; fi
+if [[ -n "${PG_MAX_CPU:-}" ]];     then ulimit -t "$PG_MAX_CPU"; fi
+if [[ -n "${PG_MAX_OPEN_FILES:-}" ]]; then ulimit -n "$PG_MAX_OPEN_FILES"; fi
+if [[ -n "${PG_MAX_PROCS:-}" ]];   then ulimit -u "$PG_MAX_PROCS"; fi
+
+if [[ -n "${PG_SANDBOX_USER:-}" ]]; then
+  exec su -s /bin/bash -c 'exec "$@"' "$PG_SANDBOX_USER" "$@"
+fi
+
+exec "$@"

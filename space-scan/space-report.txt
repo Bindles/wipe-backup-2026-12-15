@@ -1,0 +1,266 @@
+=== VOLUME ===
+
+DriveLetter FileSystem SizeGB FreeGB
+----------- ---------- ------ ------
+          C NTFS        456.1  246.1
+
+
+=== ROOT LEVEL: C:\ ===
+    52.0 GB  C:\Users
+    40.4 GB  C:\Windows
+    35.3 GB  C:\Strata
+    13.8 GB  C:\Program Files (x86)
+     8.3 GB  C:\Program Files
+     1.4 GB  C:\Drivers
+     1.4 GB  C:\ProgramData
+      81 MB  C:\Apps
+      65 MB  C:\dell
+      37 MB  C:\$SysReset
+       1 MB  C:\NVIDIA
+       0 MB  C:\MFG
+       0 MB  C:\$Recycle.Bin
+       0 MB  C:\System Volume Information
+       0 MB  C:\Config.Msi
+       0 MB  C:\OneDriveTemp
+       0 MB  C:\backup
+       0 MB  C:\inetpub
+       0 MB  C:\PerfLogs
+       0 MB  C:\Recovery
+       0 MB  C:\Project
+=== ROOT LEVEL: C:\ FILES ===
+    36.0 GB  C:\pagefile.sys
+    12.7 GB  C:\hiberfil.sys
+      16 MB  C:\swapfile.sys
+       0 MB  C:\DumpStack.log.tmp
+=== SYSTEM FILES ===
+=== USER PROFILE: C:\Users\B1NDL ===
+    19.2 GB  C:\Users\B1NDL\AppData
+    18.7 GB  C:\Users\B1NDL\Documents
+     4.0 GB  C:\Users\B1NDL\.rustup
+     3.7 GB  C:\Users\B1NDL\.config
+     2.1 GB  C:\Users\B1NDL\Downloads
+     1.6 GB  C:\Users\B1NDL\.local
+     1.4 GB  C:\Users\B1NDL\.cache
+     686 MB  C:\Users\B1NDL\.codex
+     470 MB  C:\Users\B1NDL\.cargo
+     122 MB  C:\Users\B1NDL\Tools
+      24 MB  C:\Users\B1NDL\Pictures
+      18 MB  C:\Users\B1NDL\.strata
+      18 MB  C:\Users\B1NDL\.claude
+       0 MB  C:\Users\B1NDL\.bun
+       0 MB  C:\Users\B1NDL\Desktop
+       0 MB  C:\Users\B1NDL\Links
+       0 MB  C:\Users\B1NDL\Searches
+       0 MB  C:\Users\B1NDL\.ssh
+       0 MB  C:\Users\B1NDL\Favorites
+       0 MB  C:\Users\B1NDL\Music
+       0 MB  C:\Users\B1NDL\Videos
+       0 MB  C:\Users\B1NDL\Contacts
+       0 MB  C:\Users\B1NDL\Saved Games
+       0 MB  C:\Users\B1NDL\.hermes
+       0 MB  C:\Users\B1NDL\Models
+=== APPDATA LOCAL ===
+     4.2 GB  C:\Users\B1NDL\AppData\Local\Strata
+     3.6 GB  C:\Users\B1NDL\AppData\Local\hermes
+     3.4 GB  C:\Users\B1NDL\AppData\Local\Microsoft
+     3.1 GB  C:\Users\B1NDL\AppData\Local\Temp
+     1.6 GB  C:\Users\B1NDL\AppData\Local\Packages
+     1.5 GB  C:\Users\B1NDL\AppData\Local\Programs
+     759 MB  C:\Users\B1NDL\AppData\Local\OpenAI
+     313 MB  C:\Users\B1NDL\AppData\Local\@codebufffreebuff-desktop-updater
+     111 MB  C:\Users\B1NDL\AppData\Local\Steam
+     105 MB  C:\Users\B1NDL\AppData\Local\Claude-Data
+      87 MB  C:\Users\B1NDL\AppData\Local\ai.strata.desktop
+      71 MB  C:\Users\B1NDL\AppData\Local\zig
+      19 MB  C:\Users\B1NDL\AppData\Local\NVIDIA
+      18 MB  C:\Users\B1NDL\AppData\Local\Comms
+      16 MB  C:\Users\B1NDL\AppData\Local\WindowsOobeAppHost
+       4 MB  C:\Users\B1NDL\AppData\Local\ConnectedDevicesPlatform
+       2 MB  C:\Users\B1NDL\AppData\Local\CEF
+       1 MB  C:\Users\B1NDL\AppData\Local\Claude
+       1 MB  C:\Users\B1NDL\AppData\Local\D3DSCache
+       0 MB  C:\Users\B1NDL\AppData\Local\node-addon-native-custom-loader
+       0 MB  C:\Users\B1NDL\AppData\Local\Publishers
+       0 MB  C:\Users\B1NDL\AppData\Local\PlaceholderTileLogoFolder
+       0 MB  C:\Users\B1NDL\AppData\Local\uv
+       0 MB  C:\Users\B1NDL\AppData\Local\NVIDIA Corporation
+       0 MB  C:\Users\B1NDL\AppData\Local\Backup
+       0 MB  C:\Users\B1NDL\AppData\Local\Freebuff
+       0 MB  C:\Users\B1NDL\AppData\Local\Dell
+       0 MB  C:\Users\B1NDL\AppData\Local\pnpm-store-operation-locks
+       0 MB  C:\Users\B1NDL\AppData\Local\VirtualStore
+       0 MB  C:\Users\B1NDL\AppData\Local\Claude-3p
+       0 MB  C:\Users\B1NDL\AppData\Local\NhNotifSys
+=== APPDATA ROAMING ===
+     100 MB  C:\Users\B1NDL\AppData\Roaming\Freebuff
+      59 MB  C:\Users\B1NDL\AppData\Roaming\uv
+      38 MB  C:\Users\B1NDL\AppData\Roaming\Microsoft
+       0 MB  C:\Users\B1NDL\AppData\Roaming\Strata
+       0 MB  C:\Users\B1NDL\AppData\Roaming\Adobe
+       0 MB  C:\Users\B1NDL\AppData\Roaming\NVIDIA
+=== WINDOWS SUBFOLDERS ===
+    23.3 GB  C:\Windows\WinSxS
+     8.7 GB  C:\Windows\System32
+     1.8 GB  C:\Windows\Installer
+     1.6 GB  C:\Windows\SystemApps
+     1.0 GB  C:\Windows\SysWOW64
+     539 MB  C:\Windows\Microsoft.NET
+     525 MB  C:\Windows\SoftwareDistribution
+     495 MB  C:\Windows\assembly
+     423 MB  C:\Windows\Logs
+     386 MB  C:\Windows\Fonts
+     355 MB  C:\Windows\servicing
+     263 MB  C:\Windows\Panther
+     230 MB  C:\Windows\scratch
+     210 MB  C:\Windows\SystemResources
+     103 MB  C:\Windows\Speech
+      85 MB  C:\Windows\Globalization
+      74 MB  C:\Windows\INF
+      71 MB  C:\Windows\Boot
+      65 MB  C:\Windows\Speech_OneCore
+      34 MB  C:\Windows\Web
+      29 MB  C:\Windows\UUS
+      28 MB  C:\Windows\{427AB09C-B3AD-4EB7-9D73-6D584684FE91}
+      27 MB  C:\Windows\InboxApps
+      24 MB  C:\Windows\ImmersiveControlPanel
+      23 MB  C:\Windows\Media
+      22 MB  C:\Windows\apppatch
+      22 MB  C:\Windows\Firmware
+      15 MB  C:\Windows\ShellExperiences
+      11 MB  C:\Windows\Cursors
+       9 MB  C:\Windows\rescache
+       8 MB  C:\Windows\Help
+       7 MB  C:\Windows\Provisioning
+       6 MB  C:\Windows\IME
+       6 MB  C:\Windows\ShellComponents
+       5 MB  C:\Windows\security
+       4 MB  C:\Windows\diagnostics
+       4 MB  C:\Windows\SKB
+       3 MB  C:\Windows\Resources
+       3 MB  C:\Windows\PolicyDefinitions
+       2 MB  C:\Windows\DiagTrack
+       1 MB  C:\Windows\bcastdvr
+       1 MB  C:\Windows\Performance
+       0 MB  C:\Windows\SecureBoot
+       0 MB  C:\Windows\BrowserCore
+       0 MB  C:\Windows\OCR
+       0 MB  C:\Windows\WaaS
+       0 MB  C:\Windows\schemas
+       0 MB  C:\Windows\L2Schemas
+       0 MB  C:\Windows\Branding
+       0 MB  C:\Windows\en-US
+       0 MB  C:\Windows\InputMethod
+       0 MB  C:\Windows\appcompat
+       0 MB  C:\Windows\IdentityCRL
+       0 MB  C:\Windows\System
+       0 MB  C:\Windows\Registration
+       0 MB  C:\Windows\ELAMBKUP
+       0 MB  C:\Windows\PLA
+       0 MB  C:\Windows\Vss
+       0 MB  C:\Windows\twain_32
+       0 MB  C:\Windows\debug
+       0 MB  C:\Windows\Migration
+       0 MB  C:\Windows\Offline Web Pages
+       0 MB  C:\Windows\Downloaded Program Files
+       0 MB  C:\Windows\Setup
+       0 MB  C:\Windows\Tasks
+       0 MB  C:\Windows\AppReadiness
+       0 MB  C:\Windows\tracing
+       0 MB  C:\Windows\Temp
+       0 MB  C:\Windows\SchCache
+       0 MB  C:\Windows\GameBarPresenceWriter
+       0 MB  C:\Windows\LanguageOverlayCache
+       0 MB  C:\Windows\LiveKernelReports
+       0 MB  C:\Windows\WUModels
+       0 MB  C:\Windows\Prefetch
+       0 MB  C:\Windows\ModemLogs
+       0 MB  C:\Windows\DigitalLocker
+       0 MB  C:\Windows\ServiceProfiles
+       0 MB  C:\Windows\ServiceState
+       0 MB  C:\Windows\Microsoft
+       0 MB  C:\Windows\TAPI
+       0 MB  C:\Windows\SystemTemp
+       0 MB  C:\Windows\Minidump
+       0 MB  C:\Windows\CbsTemp
+=== PROGRAMDATA ===
+     603 MB  C:\ProgramData\Microsoft
+     388 MB  C:\ProgramData\Package Cache
+     224 MB  C:\ProgramData\NVIDIA
+      85 MB  C:\ProgramData\Dell
+      77 MB  C:\ProgramData\USOShared
+      18 MB  C:\ProgramData\NVIDIA Corporation
+       3 MB  C:\ProgramData\RivetNetworks
+       2 MB  C:\ProgramData\USOPrivate
+       0 MB  C:\ProgramData\Intel
+       0 MB  C:\ProgramData\Claude
+       0 MB  C:\ProgramData\Razer
+       0 MB  C:\ProgramData\regid.1991-06.com.microsoft
+       0 MB  C:\ProgramData\Microsoft OneDrive
+       0 MB  C:\ProgramData\Whesvc
+       0 MB  C:\ProgramData\WindowsHolographicDevices
+       0 MB  C:\ProgramData\ssh
+       0 MB  C:\ProgramData\A-Volute
+       0 MB  C:\ProgramData\Alienware
+       0 MB  C:\ProgramData\SoftwareDistribution
+       0 MB  C:\ProgramData\Packages
+=== PROGRAM FILES ===
+     5.6 GB  C:\Program Files\Microsoft Office
+     992 MB  C:\Program Files\Dell
+     727 MB  C:\Program Files\NVIDIA Corporation
+     486 MB  C:\Program Files\dotnet
+     283 MB  C:\Program Files\PowerShell
+     146 MB  C:\Program Files\Common Files
+      50 MB  C:\Program Files\Alienware
+      47 MB  C:\Program Files\Windows Defender
+      10 MB  C:\Program Files\Microsoft Office 15
+       6 MB  C:\Program Files\Windows Photo Viewer
+       5 MB  C:\Program Files\Intel
+       5 MB  C:\Program Files\Windows Media Player
+       4 MB  C:\Program Files\WindowsPowerShell
+       3 MB  C:\Program Files\Windows NT
+       2 MB  C:\Program Files\Internet Explorer
+       1 MB  C:\Program Files\Windows Mail
+       0 MB  C:\Program Files\WindowsApps
+       0 MB  C:\Program Files\Uninstall Information
+       0 MB  C:\Program Files\ModifiableWindowsApps
+       0 MB  C:\Program Files\Windows Sidebar
+=== PROGRAM FILES (x86) ===
+     9.6 GB  C:\Program Files (x86)\Microsoft
+     3.7 GB  C:\Program Files (x86)\Steam
+     273 MB  C:\Program Files (x86)\NVIDIA Corporation
+      53 MB  C:\Program Files (x86)\Alienware Digital Delivery Services
+      49 MB  C:\Program Files (x86)\Common Files
+      44 MB  C:\Program Files (x86)\Dell
+      33 MB  C:\Program Files (x86)\InstallShield Installation Information
+       8 MB  C:\Program Files (x86)\Microsoft.NET
+       5 MB  C:\Program Files (x86)\Windows Photo Viewer
+       5 MB  C:\Program Files (x86)\Windows Defender
+       3 MB  C:\Program Files (x86)\WindowsPowerShell
+       3 MB  C:\Program Files (x86)\Windows Media Player
+       3 MB  C:\Program Files (x86)\Windows NT
+       2 MB  C:\Program Files (x86)\Internet Explorer
+       1 MB  C:\Program Files (x86)\Microsoft Garage
+       1 MB  C:\Program Files (x86)\Windows Mail
+       0 MB  C:\Program Files (x86)\Alienware Update
+       0 MB  C:\Program Files (x86)\Windows Sidebar
+       0 MB  C:\Program Files (x86)\DummyDir
+       0 MB  C:\Program Files (x86)\Uninstall Information
+       0 MB  C:\Program Files (x86)\Razer
+=== BIGGEST FILES (over 700 MB, top 40) ===
+    20.3 GB  C:\Strata\Models\Qwen4-ISTA\Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf
+    14.5 GB  C:\Strata\Models\Qwen4-ISTA\Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
+    14.0 GB  C:\Users\B1NDL\Documents\Strata\Models\qwen4-35b-a3b\prepared\GSQ-RCO-IQ3_XXS\trunk40-GSQ-RCO-IQ3_XXS.gguf
+    14.0 GB  C:\Users\B1NDL\Documents\Strata\Models\qwen4-35b-a3b\prepared\GSQ-RCO-IQ3_XXS\trunk40-GSQ-RCO-IQ3_XXS.gguf
+     1.7 GB  C:\Users\B1NDL\Documents\Strata\packs\qwen4-35b-a3b-gsq-rco-iq3_xxs\dense.bin
+     1.7 GB  C:\Users\B1NDL\Documents\Strata\packs\qwen4-35b-a3b-gsq-rco-iq3_xxs\dense.bin
+     1.1 GB  C:\Windows\Installer\2ae60af0.msi
+     1.1 GB  C:\Windows\Installer\2ae60af0.msi
+     866 MB  C:\Users\B1NDL\Documents\Strata\Models\mmproj-Qwen3.8-Flash-Next-BF16.gguf
+     866 MB  C:\Users\B1NDL\Documents\Strata\Models\mmproj-Qwen3.8-Flash-Next-BF16.gguf
+     858 MB  C:\Users\B1NDL\Documents\Strata\Models\qwen36-UD-Q4_K_XL\mmproj-F16.gguf
+     858 MB  C:\Users\B1NDL\Documents\Strata\Models\qwen36-UD-Q4_K_XL\mmproj-F16.gguf
+     821 MB  C:\Users\B1NDL\Downloads\keyless-main (1).zip
+     821 MB  C:\Users\B1NDL\Downloads\keyless-main (1).zip
+     819 MB  C:\Users\B1NDL\Downloads\576.52-desktop-win10-win11-64bit-international-dch-whql.exe
+     819 MB  C:\Users\B1NDL\Downloads\576.52-desktop-win10-win11-64bit-international-dch-whql.exe
+=== DONE ===

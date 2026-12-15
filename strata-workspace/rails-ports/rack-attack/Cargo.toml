@@ -1,0 +1,27 @@
+[package]
+name = "rack-attack"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/bindles/rack-attack"
+description = "Rails-style request throttling for axum and tokio: named throttle rules, memory or Postgres counters, 429 responses. A Rust port of the rack-attack gem."
+keywords = ["rate-limit", "throttle", "axum", "middleware"]
+categories = ["web-programming::http-server"]
+readme = "README.md"
+
+[dependencies]
+async-trait = "0.1"
+axum = { version = "0.8", optional = true }
+tower = { version = "0.5", optional = true }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres"], optional = true }
+
+[features]
+default = []
+axum = ["dep:axum", "dep:tower"]
+sql-postgres = ["dep:sqlx"]
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+axum = "0.8"
+tower = { version = "0.5", features = ["util"] }
+async-trait = "0.1"
